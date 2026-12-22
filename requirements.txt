@@ -2,4 +2,5 @@ Django>=5.0,<6.0
 python-dotenv>=1.0
 Pillow>=10.0
 google-generativeai>=0.8.4
-gunicorn Diploma_project.wsgi:application
+gunicorn>=21.2.0
+whitenoise>=6.0.0
