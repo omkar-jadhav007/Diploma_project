@@ -1,0 +1,243 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: url('https://content.api.news/v3/images/bin/1e26f3b4920e0414ecfcb82b5cd9775d') no-repeat center center fixed !important;
+    background-size: cover;
+}
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(232, 223, 207, 0.65);
+}
+
+body * {
+    position: relative;
+    z-index: 1;
+}
+.page-title {
+    font-size: 26px;
+    margin-bottom: 25px;
+    color: #0f3d1e;
+}
+
+.form-wrapper {
+    background: #f3eee4;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    margin-bottom: 40px;
+    max-width: 700px;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+    color: #333;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    animation: fadeInUp 0.6s ease backwards;
+    
+}
+
+textarea {
+    resize: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #14532d;
+    box-shadow: 0 0 5px rgba(20,83,45,0.3);
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.btn-submit {
+    padding: 10px 22px;
+    background-color: #1e7f4f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.btn-submit:hover {
+    background-color: #14532d;
+}
+
+.section-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #0f3d1e;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #f3eee4;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+}
+
+th {
+    background-color: #d6cfc0;
+    font-weight: 600;
+}
+
+tr:not(:last-child) {
+    border-bottom: 1px solid #ddd;
+}
+
+.status-approved {
+    color: green;
+    font-weight: 600;
+}
+
+.status-pending {
+    color: #c97a00;
+    font-weight: 600;
+}
+  @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<h2 class="page-title">Add New Waste Listing</h2>
+
+<div class="form-wrapper">
+    <form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+        <div class="form-group">
+            <label>Waste Type *</label>
+            <select name="waste_type" id="wasteTypeSelect" required onchange="updateQuantityLabel(this)">
+                <option value="" data-unit="">Select Waste Type</option>
+                {% for wt in waste_types %}
+                <option value="{{ wt.waste_type }}" data-unit="{{ wt.unit }}">{{ wt.waste_type }} (Fixed: ₹{{ wt.price|floatformat:2 }}/{{ wt.unit }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="quantityLabel">Quantity *</label>
+            <input type="number" name="quantity" id="quantityInput" placeholder="Enter quantity" required>
+        </div>
+
+        <div style="background: #e8f5e9; border: 1px solid #a5d6a7; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #2e7d32; font-size: 14px;">
+            <strong>Note:</strong> Pricing is now officially standardized and managed centrally by AgroCycle Admin to ensure fair market rates. The fixed price for your selected waste type will be automatically applied upon submission.
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" rows="4" placeholder="Write details about waste..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Upload Image</label>
+            <input type="file" name="image">
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Listing</button>
+
+    </form>
+</div>
+
+<h3 class="section-title">Current Market Rates (Fixed)</h3>
+<table style="margin-bottom: 40px; border-top: 3px solid #14532d;">
+    <tr>
+        <th>Waste Category</th>
+        <th>Fixed Price (₹ / kg)</th>
+    </tr>
+    {% for wt in waste_types %}
+    <tr>
+        <td><strong>{{ wt.waste_type }}</strong></td>
+        <td style="color: #14532d; font-weight: bold;">₹{{ wt.price|floatformat:2 }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="2" style="text-align: center; color: #888;">No fixed prices established yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3 class="section-title">Your Waste Listings</h3>
+
+<table>
+    <tr>
+        <th>Waste Type</th>
+        <th>Quantity (kg)</th>
+        <th>Status</th>
+        <th>Date</th>
+    </tr>
+
+    {% for waste in wastes %}
+    <tr>
+        <td>{{ waste.waste_type }}</td>
+        <td>{{ waste.quantity }}</td>
+        <td>
+            {% if waste.status == "Approved" %}
+                <span class="status-approved">Approved</span>
+            {% else %}
+                <span class="status-pending">Pending</span>
+            {% endif %}
+        </td>
+        <td>{{ waste.date }}</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+<script>
+function updateQuantityLabel(select) {
+    var unit = select.options[select.selectedIndex].getAttribute('data-unit') || 'kg';
+    var label = document.getElementById('quantityLabel');
+    var input = document.getElementById('quantityInput');
+    label.textContent = 'Quantity (' + unit + ') *';
+    input.placeholder = 'Enter quantity in ' + unit;
+}
+// Run on page load in case the browser restores a selection
+document.addEventListener('DOMContentLoaded', function () {
+    var sel = document.getElementById('wasteTypeSelect');
+    if (sel) updateQuantityLabel(sel);
+});
+</script>
+
+{% endblock %}

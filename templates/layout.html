@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{{ title|default:"AgroCycle" }}</title>
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background-color: #e8dfcf;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: linear-gradient(to bottom, #0f3d1e, #14532d);
+            color: white;
+            position: fixed;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 40px;
+            font-size: 22px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #d1fae5;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background-color: #1e7f4f;
+            color: white;
+        }
+
+        .sidebar .active {
+            background-color: #1e7f4f;
+            color: white;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+        }
+
+        /* ===== PAGE CONTENT WRAPPER ===== */
+        .content {
+            padding: 40px;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            height: 70px;
+            background: #f3eee4;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 30px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logout-btn {
+            padding: 8px 15px;
+            background-color: #14532d;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: #0f3d1e;
+        }
+
+        /* ===== CHATBOT ===== */
+        .chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            max-height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        .chat-header {
+            background: #14532d;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+        }
+
+        .chat-body {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            max-height: 350px;
+            background: #f9f9f9;
+        }
+
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background: #e8dfcf;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            background: #1e7f4f;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            background: white;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .chat-input button {
+            background: #14532d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .chat-input button:hover {
+            background: #0f3d1e;
+        }
+
+        .chat-icon {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #14532d;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            z-index: 999;
+            transition: 0.3s;
+        }
+
+        .chat-icon:hover {
+            background: #0f3d1e;
+            transform: scale(1.1);
+        }
+
+        /* ===== RESPONSIVE (small screens) ===== */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 12px;
+            }
+            .sidebar h2 { width: 100%; margin-bottom: 6px; font-size: 18px; }
+            .sidebar a { margin-bottom: 0; padding: 8px 12px; font-size: 14px; }
+            .main { margin-left: 0; width: 100%; }
+            .content { padding: 16px; }
+            .topbar { padding: 0 12px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🌿 Agrocycle</h2>
+
+        {% if request.session.role == 'farmer' %}
+        <a href="{% url 'farmer_dashboard' %}">Dashboard</a>
+        <a href="{% url 'farmer_packages' %}">Fertilizer Packages 🛍️</a>
+        <a href="{% url 'farmer_request' %}">Request Fertilizer</a>
+        <a href="{% url 'add_waste' %}">Add Waste</a>
+        <a href="{% url 'farmer_review' %}">Give Review</a>
+        <a href="{% url 'farmer_profile' %}">My Profile</a>
+
+        {% elif request.session.role == 'company' %}
+        <a href="{% url 'company_dashboard' %}">Dashboard</a>
+        <a href="{% url 'manage_fertilizers' %}">Manage Fertilizers</a>
+        <a href="{% url 'company_payout_requests' %}">Payout Requests 💰</a>
+        <a href="{% url 'purchase_waste' %}">Purchase Waste</a>
+        <a href="{% url 'view_waste' %}">View Waste</a>
+        <a href="{% url 'purchase_history' %}">Purchase History</a>
+        <a href="{% url 'company_profile' %}">My Profile</a>
+
+        {% elif request.session.role == 'supplier' %}
+        <a href="{% url 'supplier_dashboard' %}">Dashboard</a>
+        <a href="{% url 'supplier_dashboard' %}#requests">Hire Requests</a>
+
+        {% elif request.session.role == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+        <a href="{% url 'admin_candidates' %}">Manage Candidates</a>
+        <a href="{% url 'admin_payout_requests' %}">Company Payouts 💸</a>
+        <a href="{% url 'manage_requests' %}">Approve Requests</a>
+        <a href="{% url 'manage_waste' %}">Manage Waste</a>
+        <a href="{% url 'manage_pricing' %}">Manage Pricing</a>
+        <a href="{% url 'admin_report' %}">Reports</a>
+        {% endif %}
+    </div>
+
+    <!-- Main Section -->
+    <div class="main">
+
+        <!-- Topbar -->
+        <div class="topbar" style="gap: 15px;">
+            <div id="google_translate_element"></div>
+            <form action="{% url 'logout' %}" method="get">
+                <button class="logout-btn">Log Out</button>
+            </form>
+        </div>
+
+        <!-- Page Content -->
+        <div class="content">
+            {% block content %}
+            {% endblock %}
+        </div>
+
+    </div>
+
+    <!-- Chat Icon -->
+    <div class="chat-icon" id="chatIcon" onclick="toggleChat()">
+        💬
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header">
+            <span>Agro Assistant</span>
+            <button class="close-btn" onclick="toggleChat()">&times;</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-message bot-message">Hello! I'm your AgroCycle Assistant. How can I help you today?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ask about farming..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleChat() {
+            const widget = document.getElementById('chatWidget');
+            const icon = document.getElementById('chatIcon');
+            if (widget.style.display === 'none' || widget.style.display === '') {
+                widget.style.display = 'flex';
+                icon.style.display = 'none';
+            } else {
+                widget.style.display = 'none';
+                icon.style.display = 'flex';
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const inputField = document.getElementById('chatInput');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            // Add user message to UI
+            addMessage(message, 'user-message');
+            inputField.value = '';
+
+            // Send to backend
+            try {
+                const response = await fetch('/chatbot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+
+                // Add bot response to UI
+                addMessage(data.reply, 'bot-message');
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('Sorry, something went wrong. Please try again later.', 'bot-message');
+            }
+        }
+
+        function addMessage(text, className) {
+            const chatBody = document.getElementById('chatBody');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${className}`;
+            msgDiv.innerText = text;
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+    </script>
+
+
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript"
+        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

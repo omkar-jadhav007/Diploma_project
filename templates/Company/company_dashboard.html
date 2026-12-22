@@ -1,0 +1,416 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+
+    :root {
+        --primary-green: #14532d;
+        --soft-bg: #f3eee4;
+        --border-color: #d6cfc0;
+        --text-dark: #0f3d1e;
+
+    }
+
+    .dashboard-title {
+        font-size: 32px;
+        margin-bottom: 30px;
+        color: var(--text-dark);
+        font-weight: 700;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .card {
+        background: var(--soft-bg);
+        backdrop-filter: blur(15px);
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+
+    }
+
+
+    .card h4 {
+        margin-bottom: 12px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #666;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .card h2 {
+        font-size: 36px;
+        color: var(--primary-green);
+        margin: 0;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 35px 0 15px;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .section-title {
+        font-size: 24px;
+        color: white;
+        margin: 0;
+        font-weight: 700;
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .table-wrapper {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow-x: auto;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        animation: fadeInUp 0.8s ease backwards 0.2s;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    th,
+    td {
+        padding: 16px;
+        text-align: left;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    th {
+        background: var(--border-color);
+        font-weight: 600;
+        color: var(--text-dark);
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    tr:not(:last-child) {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* Status Badges */
+    .badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-approved {
+        color: #155724;
+        background: #d4edda;
+    }
+
+    .status-sold {
+        color: #856404;
+        background: #fff3cd;
+    }
+
+    .status-pending {
+        color: #0c5460;
+        background: #d1ecf1;
+    }
+
+    .empty-state {
+        padding: 40px;
+        text-align: center;
+        color: #888;
+        font-style: italic;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<h2 class="dashboard-title" style="color:rgb(6, 6, 6); ">Company Dashboard</h2>
+
+<div style="display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap;">
+    <a href="{% url 'manage_fertilizers' %}" style="
+        display: inline-flex; align-items: center; gap: 8px;
+        background: #14532d; color: #fff;
+        padding: 12px 20px; border-radius: 10px;
+        text-decoration: none; font-weight: 600;
+        box-shadow: 0 4px 12px rgba(20,83,45,0.25);
+    ">
+        📦 List Fertilizer Packages
+    </a>
+    <a href="{% url 'company_payout_requests' %}" style="
+        display: inline-flex; align-items: center; gap: 8px;
+        background: #854d0e; color: #fff;
+        padding: 12px 20px; border-radius: 10px;
+        text-decoration: none; font-weight: 600;
+        box-shadow: 0 4px 12px rgba(133,77,14,0.25);
+    ">
+        💰 Request Money / Payout
+    </a>
+    <a href="{% url 'purchase_waste' %}" style="
+        display: inline-flex; align-items: center; gap: 8px;
+        background: #1e7f4f; color: #fff;
+        padding: 12px 20px; border-radius: 10px;
+        text-decoration: none; font-weight: 600;
+    ">
+        🛒 Purchase Waste
+    </a>
+</div>
+
+<div class="cards" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+    <div class="card" style="background: linear-gradient(135deg, #fefce8, #fef08a); border: 2px solid #eab308; box-shadow: 0 10px 25px rgba(234,179,8,0.2);">
+        <h4 style="color: #854d0e; font-weight: 700;">⭐ PlayPoints Balance</h4>
+        <h2 style="color: #713f12; font-size: 32px;">{{ company_points|default:0 }}</h2>
+        <p style="margin: 6px 0 10px 0; font-size: 13px; color: #854d0e;">Worth <strong>₹{{ points_in_inr|default:"0.00" }}</strong></p>
+        <a href="{% url 'company_payout_requests' %}" style="display: inline-block; background: #854d0e; color: white; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none;">Request Payout &rarr;</a>
+    </div>
+
+    <div class="card">
+        <h4>Packages Sold</h4>
+        <h2>{{ total_packages_sold|default:0 }}</h2>
+        <small style="color: #666;">to local farmers</small>
+    </div>
+
+    <div class="card">
+        <h4>Packages Listed</h4>
+        <h2>{{ total_fertilizers_listed|default:0 }}</h2>
+        <a href="{% url 'manage_fertilizers' %}" style="font-size: 12px; color: #1e7f4f; text-decoration: none; font-weight: 600;">Manage list &rarr;</a>
+    </div>
+
+    <div class="card">
+        <h4>Available Waste</h4>
+        <h2>{{ available_waste|default:0 }}</h2>
+        <small style="color: #666;">Ready for purchase</small>
+    </div>
+
+    <div class="card">
+        <h4>Total Spent (₹)</h4>
+        <h2>₹{{ total_spent|default:0|floatformat:"0" }}</h2>
+        <small style="color: #666;">on raw farm waste</small>
+    </div>
+</div>
+
+<div class="section-header">
+    <h3 class="section-title" style="color:rgb(0, 0, 0); ">Recently Available Waste</h3>
+    <a href="{% url 'purchase_waste' %}" style="
+        background: #145319;
+        color: rgb(255, 255, 255);
+        padding: 8px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+    ">
+        View All
+    </a>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Farmer</th>
+                <th>Waste Type</th>
+                <th>Quantity (kg)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for waste in recent_waste %}
+            <tr>
+                <td><strong>{{ waste.farmer_name }}</strong></td>
+                <td>{{ waste.waste_type }}</td>
+                <td>{{ waste.quantity }} kg</td>
+                <td>
+                    {% if waste.status == "Approved" %}
+                    <span class="badge status-approved">Approved</span>
+                    {% elif waste.status == "Sold" %}
+                    <span class="badge status-sold">Sold</span>
+                    {% else %}
+                    <span class="badge status-pending">{{ waste.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="empty-state">No available waste listings found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="section-header">
+    <h3 class="section-title" style="color:rgb(0, 0, 0); ">Recent Purchase History</h3>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Waste Type</th>
+                <th>Quantity (kg)</th>
+                <th>Total Cost (₹)</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchase_history %}
+            <tr>
+                <td><strong>{{ purchase.waste_type }}</strong></td>
+                <td>{{ purchase.quantity }} kg</td>
+                <td>₹{{ purchase.total_cost|floatformat:"2g" }}</td>
+                <td>
+                    <span class="badge status-approved">{{ purchase.status }}</span>
+                </td>
+                <td>{{ purchase.date|date:"d M, Y"|default:"N/A" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty-state">No purchase history available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="section-header" style="margin-top: 35px;">
+    <h3 class="section-title" style="color:rgb(0, 0, 0); ">📦 Organic Fertilizer Packages Sold (Points Earned)</h3>
+    <a href="{% url 'manage_fertilizers' %}" style="background: #145319; color: #fff; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 14px;">Manage Packages</a>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Farmer</th>
+                <th>Package</th>
+                <th>Quantity</th>
+                <th>Points Earned</th>
+                <th>Delivery Address</th>
+                <th>Status</th>
+                <th>Order Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in package_orders %}
+            <tr>
+                <td><strong>{{ o.farmer.name }}</strong> ({{ o.farmer.phone }})</td>
+                <td>{{ o.fertilizer.name }}</td>
+                <td>{{ o.quantity }} pkg</td>
+                <td>
+                    <span style="background: #fef08a; color: #713f12; font-weight: 700; padding: 3px 10px; border-radius: 12px; font-size: 13px;">
+                        ⭐ +{{ o.points_spent }} pts
+                    </span>
+                </td>
+                <td style="font-size: 13px; color: #555;">{{ o.delivery_address|truncatechars:35 }}</td>
+                <td>
+                    <span class="badge status-approved">{{ o.status }}</span>
+                </td>
+                <td>{{ o.date|date:"d M, Y h:i A" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="empty-state">No packages purchased yet. List packages to start earning PlayPoints!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="section-header" style="margin-top: 35px;">
+    <h3 class="section-title" style="color:rgb(0, 0, 0); ">💰 Recent Money Payout Requests to Admin</h3>
+    <a href="{% url 'company_payout_requests' %}" style="background: #854d0e; color: #fff; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 14px;">+ Request Payout</a>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Req #</th>
+                <th>Points Redeemed</th>
+                <th>Amount (₹)</th>
+                <th>Payment Method</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in recent_payouts %}
+            <tr>
+                <td><strong>#{{ p.id }}</strong></td>
+                <td>⭐ {{ p.points }} pts</td>
+                <td style="font-weight: 700; color: #15803d;">₹{{ p.amount }}</td>
+                <td>{{ p.payment_method }}</td>
+                <td>
+                    {% if p.status == 'Approved' %}
+                        <span class="badge status-approved">✔ Approved</span>
+                    {% elif p.status == 'Rejected' %}
+                        <span class="badge" style="background:#fee2e2; color:#991b1b;">✖ Rejected</span>
+                    {% else %}
+                        <span class="badge status-pending">⏳ Pending Admin</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.created_at|date:"d M, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-state">No payout requests submitted yet. Use your earned points to request cash!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include 'partials/hire_suppliers.html' %}
+{% endblock %}

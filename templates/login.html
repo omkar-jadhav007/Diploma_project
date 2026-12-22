@@ -1,0 +1,815 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrocycle Login - Sustainable Agriculture & Smart Logistics</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Load face-api.js from CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            width: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.48)),
+                url("{% static 'images/login-bg.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 40px;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-image 0.6s ease-in-out;
+        }
+
+        /* Subtle carousel side arrow buttons */
+        .carousel-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .carousel-arrow:hover {
+            background: rgba(20, 83, 45, 0.85);
+            border-color: rgba(167, 243, 208, 0.6);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .carousel-arrow.prev {
+            left: 16px;
+        }
+
+        .carousel-arrow.next {
+            right: 16px;
+        }
+
+        .carousel-arrow svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Two-column layout container */
+        .login-page-wrapper {
+            width: 100%;
+            max-width: 1220px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Left side content */
+        .brand-hero {
+            flex: 1;
+            max-width: 600px;
+            color: #ffffff;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Ecosystem pill badge */
+        .ecosystem-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(18, 53, 34, 0.82);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            color: #d1fae5;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 16px;
+            border-radius: 24px;
+            margin-bottom: 22px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .ecosystem-badge .leaf-icon {
+            font-size: 15px;
+        }
+
+        /* Hero main title */
+        .hero-title {
+            font-size: 38px;
+            line-height: 1.22;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Hero description */
+        .hero-description {
+            font-size: 15px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 28px;
+            max-width: 530px;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Feature role cards */
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 540px;
+        }
+
+        .feature-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 16px;
+            padding: 14px 20px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateX(6px);
+            border-color: rgba(167, 243, 208, 0.5);
+        }
+
+        .feature-card .card-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
+        }
+
+        .feature-card .card-info h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+
+        .feature-card .card-info p {
+            font-size: 12.5px;
+            line-height: 1.42;
+            color: rgba(241, 245, 249, 0.88);
+            margin: 0;
+        }
+
+        /* Right Column: Warm Olive/Sage Frosted Card */
+        .login-column {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .login-card {
+            background: rgba(132, 137, 118, 0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            padding: 38px 34px;
+            width: 430px;
+            border-radius: 26px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.38), 0 0 20px rgba(20, 83, 45, 0.12);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .login-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 26px;
+        }
+
+        .login-card-header h2 {
+            color: #14532d;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #2e3a2f;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            background: #edf3fc;
+            font-size: 14px;
+            color: #0f2e1b;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        input::placeholder {
+            color: #8da294;
+            font-weight: 500;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #166534;
+            box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.22);
+        }
+
+        .password-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .forgot-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: #14532d;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: #052e16;
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: #14532d;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 4px 15px rgba(20, 83, 45, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .btn-login:hover {
+            background: #0e3d20;
+            box-shadow: 0 6px 20px rgba(20, 83, 45, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13.5px;
+            color: #334335;
+            font-weight: 500;
+        }
+
+        .footer-note a {
+            color: #14532d;
+            font-weight: 700;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+
+        .footer-note a:hover {
+            text-decoration: underline;
+        }
+
+        .home-back-mini {
+            text-align: center;
+            margin-top: 14px;
+        }
+
+        .home-back-mini a {
+            font-size: 12.5px;
+            color: #405243;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .home-back-mini a:hover {
+            color: #14532d;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Face Scan Overlay */
+        .face-scan-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: inherit;
+        }
+
+        .face-scan-overlay h2 {
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            font-size: 28px;
+        }
+
+        .scanner-box {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            border: 4px solid #14532d;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(20, 83, 45, 0.8), inset 0 0 20px rgba(20,83,45,0.5);
+            background: #111;
+        }
+
+        #webcam {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #00ff00;
+            box-shadow: 0 0 15px #00ff00, 0 0 30px #00ff00;
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        .scan-text {
+            margin-top: 25px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 990px) {
+            body {
+                padding: 30px 16px;
+            }
+            .carousel-arrow {
+                display: none;
+            }
+            .login-page-wrapper {
+                flex-direction: column;
+                gap: 36px;
+            }
+            .brand-hero {
+                max-width: 100%;
+                text-align: center;
+            }
+            .hero-title {
+                font-size: 30px;
+            }
+            .hero-description {
+                margin: 0 auto 24px auto;
+            }
+            .features-list {
+                margin: 0 auto;
+                text-align: left;
+            }
+            .login-column {
+                width: 100%;
+                justify-content: center;
+            }
+            .login-card {
+                width: 100%;
+                max-width: 440px;
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Left & Right Carousel Nav Arrows (functional background switcher) -->
+<button class="carousel-arrow prev" id="btnPrevBg" title="Previous background" type="button">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
+<button class="carousel-arrow next" id="btnNextBg" title="Next background" type="button">
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</button>
+
+<!-- Admin Face Scan Security Overlay -->
+<div class="face-scan-overlay" id="faceScanOverlay">
+    <h2>Admin Security Check</h2>
+    <div class="scanner-box">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div class="scan-line" id="scanLine" style="display:none;"></div>
+    </div>
+    <select id="cameraSelect" style="display:none; margin-top:15px; padding:8px; border-radius:6px; color:#333; width:300px; text-align:center; font-size:14px;"></select>
+    <div class="scan-text" id="scanText">Initializing Camera...</div>
+    <button type="button" id="btnCancelScan" style="margin-top:14px; background:transparent; color:#fff; border:1px solid #fff; padding:8px 18px; border-radius:8px; cursor:pointer;">Cancel Login</button>
+</div>
+
+<div class="login-page-wrapper">
+    <!-- Left Section: Informational Brand Hero and Role Cards -->
+    <div class="brand-hero">
+        <div class="ecosystem-badge">
+            <span class="leaf-icon">🌿</span> AgroCycle Ecosystem
+        </div>
+
+        <h1 class="hero-title">
+            Sustainable Agriculture &amp; Smart<br>Logistics Platform
+        </h1>
+
+        <p class="hero-description">
+            Empowering green farming, organic waste recycling, and seamless transport logistics across India.
+        </p>
+
+        <div class="features-list">
+            <!-- Farmers Card -->
+            <div class="feature-card">
+                <div class="card-icon">🧑‍🌾</div>
+                <div class="card-info">
+                    <h4>Farmers</h4>
+                    <p>List farm waste, earn PlayPoints rewards &amp; request organic fertilizers.</p>
+                </div>
+            </div>
+
+            <!-- Companies Card -->
+            <div class="feature-card">
+                <div class="card-icon">🏢</div>
+                <div class="card-info">
+                    <h4>Companies</h4>
+                    <p>Purchase farm waste in bulk &amp; manage fertilizer supplies.</p>
+                </div>
+            </div>
+
+            <!-- Transport Suppliers Card -->
+            <div class="feature-card">
+                <div class="card-icon">🚛</div>
+                <div class="card-info">
+                    <h4>Transport Suppliers</h4>
+                    <p>Offer transportation services &amp; receive instant deal hire requests.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Agrocycle Login Card -->
+    <div class="login-column">
+        <div class="login-card">
+            <div class="login-card-header">
+                <h2>🌿 Agrocycle Login</h2>
+            </div>
+
+            <!-- Flash Error Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" id="loginForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="roleSelect">Select Role</label>
+                    <select name="role" id="roleSelect" required>
+                        <option value="">-- Choose Role --</option>
+                        <option value="farmer">Farmer</option>
+                        <option value="company">Company</option>
+                        <option value="supplier">Supplier</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="emailInput">Email Address / Mobile</label>
+                    <input type="text" id="emailInput" name="email" placeholder="omkar2@agrocycle.com or mobile" required>
+                </div>
+
+                <div class="form-group">
+                    <div class="password-row">
+                        <label for="passwordInput" style="margin-bottom:0;">Password</label>
+                        <a href="{% url 'forgot_password' %}" class="forgot-link">Forgot password?</a>
+                    </div>
+                    <input type="password" id="passwordInput" name="password" placeholder="•••••" required>
+                </div>
+
+                <button type="submit" class="btn-login">Login</button>
+
+                <div class="footer-note">
+                    Don’t have an account? <a href="/register">Register now</a>
+                </div>
+
+                <div class="home-back-mini">
+                    <a href="/">← Back to Homepage</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Background Switcher
+    const backgrounds = [
+        "{% static 'images/login-bg.jpg' %}",
+        "{% static 'images/farm-bg.jpg' %}",
+        "{% static 'images/image1.jpg' %}",
+        "{% static 'images/1.jpg' %}"
+    ];
+    let currentBgIndex = 0;
+
+    function setBackground(index) {
+        currentBgIndex = (index + backgrounds.length) % backgrounds.length;
+        document.body.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.48)), url('${backgrounds[currentBgIndex]}')`;
+    }
+
+    document.getElementById('btnPrevBg').addEventListener('click', () => setBackground(currentBgIndex - 1));
+    document.getElementById('btnNextBg').addEventListener('click', () => setBackground(currentBgIndex + 1));
+
+    // Admin Face Scan Security
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginForm = document.getElementById('loginForm');
+        const roleSelect = document.getElementById('roleSelect');
+        const overlay = document.getElementById('faceScanOverlay');
+        const webcam = document.getElementById('webcam');
+        const scanLine = document.getElementById('scanLine');
+        const scanText = document.getElementById('scanText');
+        const cameraSelect = document.getElementById('cameraSelect');
+        const btnCancelScan = document.getElementById('btnCancelScan');
+
+        let isModelsLoaded = false;
+        let adminDescriptors = [];
+        let detectionInterval = null;
+        let stream = null;
+
+        const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
+
+        async function loadModels() {
+            if (isModelsLoaded) return;
+            scanText.innerText = 'Loading AI Face Models...';
+            try {
+                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+                await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+                isModelsLoaded = true;
+            } catch (err) {
+                console.error("Failed to load models:", err);
+                scanText.innerText = 'Network error loading AI models.';
+                scanText.style.color = '#ff4444';
+            }
+        }
+
+        async function loadAdminFaces() {
+            try {
+                const res = await fetch('/api/admin_faces');
+                const data = await res.json();
+                if (data.status === 'success' && data.faces && data.faces.length > 0) {
+                    scanText.innerText = 'Compiling admin faces from folder...';
+                    let descriptors = [];
+                    const useTiny = new faceapi.TinyFaceDetectorOptions();
+                    for (let imgUrl of data.faces) {
+                        try {
+                            const img = await faceapi.fetchImage(imgUrl);
+                            const detection = await faceapi.detectSingleFace(img, useTiny).withFaceLandmarks().withFaceDescriptor();
+                            if (detection) {
+                                descriptors.push(detection.descriptor);
+                            }
+                        } catch(e) {
+                            console.error("Error processing " + imgUrl, e);
+                        }
+                    }
+                    return descriptors;
+                }
+            } catch(e) { console.error(e); }
+            return [];
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            if (detectionInterval) clearInterval(detectionInterval);
+        }
+
+        btnCancelScan.addEventListener('click', () => {
+            stopCamera();
+            overlay.style.display = 'none';
+        });
+
+        cameraSelect.addEventListener('change', async (e) => {
+            if (e.target.value) {
+                await startCamera(e.target.value);
+            }
+        });
+
+        async function startCamera(deviceId = null) {
+            stopCamera();
+            const constraints = {
+                video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+            };
+            
+            try {
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                webcam.srcObject = stream;
+                
+                if (cameraSelect.options.length === 0) {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                    if (videoInputs.length > 0) {
+                        cameraSelect.innerHTML = '<option value="">-- Switch Camera --</option>';
+                        videoInputs.forEach((device, i) => {
+                            const opt = document.createElement('option');
+                            opt.value = device.deviceId;
+                            opt.text = device.label || `Camera ${i + 1}`;
+                            cameraSelect.appendChild(opt);
+                        });
+                        cameraSelect.style.display = 'block';
+                    }
+                }
+            } catch (err) {
+                console.error('Camera error:', err);
+                scanText.innerText = 'Camera access denied or unavailable.';
+                scanText.style.color = '#ff4444';
+                scanLine.style.display = 'none';
+            }
+        }
+
+        loginForm.addEventListener('submit', async (e) => {
+            if (roleSelect.value === 'admin') {
+                e.preventDefault();
+                overlay.style.display = 'flex';
+                scanLine.style.display = 'block';
+
+                await loadModels();
+                if (!isModelsLoaded) return;
+
+                webcam.onloadedmetadata = async () => {
+                    if (detectionInterval) clearInterval(detectionInterval);
+                    
+                    scanText.innerText = 'Loading approved admins...';
+                    adminDescriptors = await loadAdminFaces();
+
+                    if (adminDescriptors.length === 0) {
+                        scanText.innerText = 'No admin faces found in static/admin_faces/';
+                        scanLine.style.display = 'none';
+                    } else {
+                        scanText.innerText = `Scanning Face... against ${adminDescriptors.length} approved face(s)`;
+                        scanText.style.color = '#fff';
+
+                        const useTiny = new faceapi.TinyFaceDetectorOptions();
+                        let scanAttempts = 0;
+                        
+                        detectionInterval = setInterval(async () => {
+                            scanAttempts++;
+                            const detection = await faceapi.detectSingleFace(webcam, useTiny).withFaceLandmarks().withFaceDescriptor();
+                            
+                            if (detection) {
+                                let isVerified = false;
+                                for (let desc of adminDescriptors) {
+                                    const distance = faceapi.euclideanDistance(desc, detection.descriptor);
+                                    if (distance < 0.5) {
+                                        isVerified = true;
+                                        break;
+                                    }
+                                }
+                                
+                                if (isVerified) {
+                                    clearInterval(detectionInterval);
+                                    scanText.innerText = 'Face Verified Successfully! Welcome Admin.';
+                                    scanText.style.color = '#00ff00';
+                                    scanLine.style.display = 'none';
+                                    cameraSelect.style.display = 'none';
+                                    
+                                    setTimeout(() => {
+                                        stopCamera();
+                                        loginForm.submit();
+                                    }, 1500);
+                                } else {
+                                    if(scanAttempts % 2 === 0) {
+                                        scanText.innerText = 'Unauthorized Face Detected!';
+                                        scanText.style.color = '#ff4444';
+                                    }
+                                }
+                            } else {
+                                scanText.innerText = 'Align your face to scanner...';
+                                scanText.style.color = '#fff';
+                            }
+                            
+                            if (scanAttempts > 60) {
+                                clearInterval(detectionInterval);
+                                scanText.innerText = 'Scan Timed Out! Try logging in again.';
+                                scanLine.style.display = 'none';
+                            }
+                        }, 500);
+                    }
+                };
+
+                await startCamera();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

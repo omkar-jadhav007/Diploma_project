@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify - Agrocycle</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { margin:0; font-family:'Segoe UI',sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url("{% static 'images/login-bg.jpg' %}");
+            background-size:cover; background-position:center; display:flex;
+            justify-content:center; align-items:center; height:100vh; }
+        .card { background:rgba(243,238,228,0.4); backdrop-filter:blur(16px);
+            -webkit-backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.3);
+            width:380px; padding:35px; border-radius:18px; box-shadow:0 10px 25px rgba(0,0,0,0.25); text-align:center; }
+        h2 { color:#14532d; margin-top:0; }
+        p { color:#222; font-size:14px; }
+        input[name=otp] { width:100%; box-sizing:border-box; padding:12px; margin:8px 0 14px;
+            border-radius:8px; border:1px solid #ccc; font-size:22px; letter-spacing:8px; text-align:center; }
+        button { width:100%; padding:11px; background:#14532d; color:#fff; border:none;
+            border-radius:10px; cursor:pointer; font-weight:600; }
+        button:hover { background:#0f3d1e; }
+        button:disabled { background:#7a9a86; cursor:not-allowed; }
+        .secondary { background:transparent; color:#14532d; border:1px solid #14532d; margin-top:10px; }
+        .secondary:hover { background:rgba(20,83,45,0.1); }
+        .link { margin-top:15px; } .link a { color:#14532d; font-weight:600; text-decoration:none; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>🔐 Verify {% if channel == 'email' %}Email{% else %}Mobile{% endif %}</h2>
+    <p>Enter the {{ otp_length }}-digit code sent to <b>{{ masked }}</b></p>
+
+    {% for message in messages %}
+        <div style="padding:10px 12px; margin-bottom:12px; border-radius:8px; font-size:14px; {% if message.tags == 'success' %}background:#d4edda; color:#155724;{% else %}background:#f8d7da; color:#721c24;{% endif %}">{{ message }}</div>
+    {% endfor %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="otp" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="{{ otp_length }}" pattern="[0-9]*" placeholder="------" required autofocus>
+        <button type="submit">Verify &amp; Register</button>
+    </form>
+
+    <form method="POST" action="{% url 'resend_otp' %}">
+        {% csrf_token %}
+        <button type="submit" class="secondary" id="resendBtn" {% if cooldown %}disabled{% endif %}>
+            Resend code{% if cooldown %} (<span id="t">{{ cooldown }}</span>s){% endif %}
+        </button>
+    </form>
+
+    <div class="link"><a href="{% url 'register' %}">&larr; Change details</a></div>
+</div>
+<script>
+(function () {
+    var t = document.getElementById("t"); if (!t) return;
+    var n = parseInt(t.textContent, 10), btn = document.getElementById("resendBtn");
+    var iv = setInterval(function () {
+        n--; if (n <= 0) { clearInterval(iv); btn.disabled = false; btn.textContent = "Resend code"; }
+        else t.textContent = n;
+    }, 1000);
+})();
+</script>
+</body>
+</html>

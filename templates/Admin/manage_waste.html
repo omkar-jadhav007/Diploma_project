@@ -1,0 +1,211 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    :root {
+        --primary-green: #0f3d1e;
+        --accent-green: #14532d;
+        --bg-cream: #f3eee4;
+        --border-tan: #d6cfc0;
+        --text-dark: #333;
+    }
+
+    body {
+        background: url('https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin: 0;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .table-container {
+        background: var(--bg-cream);
+        padding: 10px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        overflow-x: auto;
+        animation: fadeInUp 0.4s ease backwards;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    th {
+        background-color: var(--border-tan);
+        color: var(--primary-green);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        padding: 16px;
+    }
+
+    td {
+        padding: 16px;
+        vertical-align: middle;
+        background: #fff;
+    }
+
+    tr:hover td {
+        background-color: #faf9f6;
+    }
+
+    /* Status badges */
+    .badge {
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-block;
+        text-transform: uppercase;
+    }
+
+    .status-approved {
+        color: #155724;
+        background-color: #d4edda;
+    }
+
+    .status-pending {
+        color: #856404;
+        background-color: #fff3cd;
+    }
+
+    .status-rejected {
+        color: #721c24;
+        background-color: #f8d7da;
+    }
+
+    /* Buttons */
+    .btn-action {
+        padding: 8px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        transition: 0.2s;
+    }
+
+    .btn-approve {
+        background-color: var(--accent-green);
+        color: white;
+        margin-right: 5px;
+    }
+
+    .btn-reject {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-action:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #777;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h2 class="page-title">Manage Waste Listings</h2>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Farmer</th>
+                <th>Image</th>
+                <th>Waste Type</th>
+                <th>Quantity</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for waste in wastes %}
+            <tr>
+                <td><strong>{{ waste.farmer_name }}</strong></td>
+                <td>
+                    {% if waste.image %}
+                    <img src="{{ waste.image.url }}" alt="Waste Image"
+                        style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd;">
+                    {% else %}
+                    <span style="color: #999; font-size: 12px; font-style: italic;">No Image</span>
+                    {% endif %}
+                </td>
+                <td>{{ waste.waste_type }}</td>
+                <td>{{ waste.quantity }} kg</td>
+                <td style="max-width: 200px; font-size: 13px; color: #666;">{{ waste.description }}</td>
+                <td>
+                    <span class="badge status-{{ waste.status|lower }}">
+                        {{ waste.status }}
+                    </span>
+                </td>
+                <td style="text-align: center; white-space: nowrap;">
+                    {% if waste.status == "Pending" %}
+                    <a href="{% url 'approve_waste' waste.id %}" class="btn-action btn-approve">
+                        Approve
+                    </a>
+                    <a href="{% url 'reject_waste' waste.id %}" class="btn-action btn-reject">
+                        Reject
+                    </a>
+                    {% else %}
+                    <span style="color: #888; font-size: 12px; margin-right: 6px;">{{ waste.status }}</span>
+                    {% endif %}
+                    <form method="POST" action="{% url 'admin_delete_waste' waste.id %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this waste listing?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-action btn-reject" style="background:#fee2e2; color:#b91c1c; border:none; cursor:pointer; padding: 6px 10px;" title="Delete listing">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="empty-state">No pending waste listings.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

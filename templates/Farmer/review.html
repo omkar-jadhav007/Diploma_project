@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+     body {
+        background: url('https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+    .review-container {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        max-width: 650px;
+        margin: 40px auto;
+        text-align: center;
+         animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .review-container h2 {
+        color: #14532d;
+        margin-bottom: 10px;
+    }
+
+    .review-container p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+
+    .stars {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: center;
+        margin-bottom: 25px;
+    }
+
+    .stars input {
+        display: none;
+    }
+
+    .stars label {
+        font-size: 40px;
+        color: #ccc;
+        cursor: pointer;
+        transition: color 0.2s;
+        margin: 0 5px;
+    }
+
+    .stars input:checked ~ label,
+    .stars label:hover,
+    .stars label:hover ~ label {
+        color: #ffca28;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        font-size: 16px;
+        resize: vertical;
+        min-height: 120px;
+        margin-bottom: 25px;
+         animation: fadeInUp 0.6s ease backwards;
+    }
+    
+    textarea:focus {
+        outline: none;
+        border-color: #14532d;
+        box-shadow: 0 0 5px rgba(20,83,45,0.3);
+    }
+
+    .submit-btn {
+        background: #14532d;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+         animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .submit-btn:hover {
+        background: #0f3d1e;
+        transform: translateY(-2px);
+    }
+@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="review-container">
+    <h2>Give Us Your Feedback</h2>
+    <p>Your reviews help us improve Agrocycle for everyone.</p>
+
+    <!-- Form -->
+    <form method="POST" action="{% url 'farmer_review' %}">
+{% csrf_token %}
+        
+        <!-- flash messages -->
+        
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 12px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; text-align: left;
+                        background-color: {% if message.tags == 'success' %}#d4edda{% else %}#f8d7da{% endif %};
+                        color: {% if message.tags == 'success' %}#155724{% else %}#721c24{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        
+
+        <div class="stars">
+            <input type="radio" id="star5" name="rating" value="5" required />
+            <label for="star5" title="5 stars">★</label>
+            <input type="radio" id="star4" name="rating" value="4" />
+            <label for="star4" title="4 stars">★</label>
+            <input type="radio" id="star3" name="rating" value="3" />
+            <label for="star3" title="3 stars">★</label>
+            <input type="radio" id="star2" name="rating" value="2" />
+            <label for="star2" title="2 stars">★</label>
+            <input type="radio" id="star1" name="rating" value="1" />
+            <label for="star1" title="1 star">★</label>
+        </div>
+
+        <textarea name="review_text" placeholder="Write your review here..." required></textarea>
+
+        <button type="submit" class="submit-btn">Submit Review</button>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    body {
+        background: url('https://images.unsplash.com/photo-1505934333218-8fe21ff8ce2e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Let the image shine through much more by using a dark, clean glass blur */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(4, 30, 15, 0.4) !important;
+        backdrop-filter: blur(5px) !important;
+    }
+
+    .page-title {
+        font-size: 38px;
+        font-weight: 700;
+        margin-bottom: 30px;
+        color: white;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .report-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 25px;
+        margin-bottom: 35px;
+        animation: fadeInUp 0.8s ease backwards 0.2s;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(15px);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        transition: transform 0.3s ease, box-shadow 0.3s;
+
+    }
+
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h4 {
+        margin-bottom: 15px;
+        color: #444;
+        font-weight: 600;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card h2 {
+        font-size: 46px;
+        color: #0f3d1e;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .summary-box {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.9), rgba(15, 118, 110, 0.9));
+        backdrop-filter: blur(15px);
+        padding: 30px;
+        border-radius: 20px;
+        font-size: 26px;
+        font-weight: 700;
+        text-align: center;
+        color: white;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 40px;
+        animation: fadeInUp 0.8s ease backwards 0.4s;
+    }
+
+    .charts-wrapper {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        padding: 30px;
+        border-radius: 24px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        height: 480px;
+        width: 100%;
+        animation: fadeInUp 0.8s ease backwards 0.6s;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<h2 class="page-title">📈 Analytics & System Reports</h2>
+
+<div class="report-cards">
+    <div class="card">
+        <h4>Fertilizer Requests</h4>
+        <h2>{{ total_requests }}</h2>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #10b981;">
+        <h4>Approved Requests</h4>
+        <h2>{{ total_approved }}</h2>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #ef4444;">
+        <h4>Rejected Requests</h4>
+        <h2>{{ total_rejected }}</h2>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #0ea5e9;">
+        <h4>Waste Sold (kg)</h4>
+        <h2>{{ total_waste_sold }}</h2>
+    </div>
+</div>
+
+<div class="summary-box">
+    💰 Net Revenue Forecast: ₹ {{ revenue|floatformat:2 }}
+</div>
+
+<div class="charts-wrapper">
+    <canvas id="reportsChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('reportsChart').getContext('2d');
+
+    // Gradient for the chart
+    let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(16, 185, 129, 0.5)');
+    gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Current'],
+            datasets: [{
+                label: 'Revenue Trend (₹)',
+                data: [3500, 4200, 3900, 6100, 5800, 8900, parseInt("{{ revenue|default:11461 }}")],
+                borderColor: '#10b981',
+                backgroundColor: gradient,
+                borderWidth: 4,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#10b981',
+                pointBorderWidth: 3,
+                pointRadius: 6,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: 'Platform Revenue Growth',
+                    font: { size: 22, family: "'Poppins', sans-serif", weight: '600' },
+                    color: '#0f3d1e',
+                    padding: { bottom: 20 }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)', borderDash: [5, 5] },
+                    ticks: { font: { family: "'Poppins', sans-serif", size: 13 }, color: '#555' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: "'Poppins', sans-serif", size: 13 }, color: '#555' }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

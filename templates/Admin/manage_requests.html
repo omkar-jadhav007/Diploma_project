@@ -1,0 +1,213 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+body {
+    background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+}
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -1;
+    background: rgba(232, 223, 207, 0.65);
+}
+
+.page-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    background: linear-gradient(90deg, #0f3d1e, #2b7a3b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.table-wrapper {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    animation: fadeInUp 0.8s ease backwards 0.2s;
+    font-family: 'Poppins', sans-serif;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+th {
+    background-color: #f8f9fa;
+    color: #0f3d1e;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+tr {
+    transition: background-color 0.2s;
+}
+
+tr:hover td {
+    background-color: #fdfbf7;
+}
+
+.status-approved {
+    color: #155724;
+    background-color: #d4edda;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.status-approved::before { content: "✅"; font-size: 14px; }
+
+.status-pending {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.status-pending::before { content: "⏳"; font-size: 14px; }
+
+.status-rejected {
+    color: #721c24;
+    background-color: #f8d7da;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.status-rejected::before { content: "❌"; font-size: 14px; }
+
+.btn-approve {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-reject {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-approve:hover, .btn-reject:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.action-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+</style>
+
+<h2 class="page-title">Approve Fertilizer Requests</h2>
+
+<div class="table-wrapper">
+
+<table>
+    <tr>
+        <th>Farmer</th>
+        <th>Crop Type</th>
+        <th>Quantity</th>
+        <th>Harvest Date</th>
+        <th>Requested On</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for request in requests %}
+    <tr>
+        <td>{{ request.farmer_name }}</td>
+        <td>{{ request.crop_type }}</td>
+        <td>{{ request.quantity }}</td>
+        <td>{{ request.harvest_date }}</td>
+        <td>{{ request.request_date }}</td>
+
+        <td>
+            {% if request.status == "Approved" %}
+                <span class="status-approved">Approved</span>
+            {% elif request.status == "Rejected" %}
+                <span class="status-rejected">Rejected</span>
+            {% else %}
+                <span class="status-pending">Pending</span>
+            {% endif %}
+        </td>
+
+        <td style="white-space: nowrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                {% if request.status == "Pending" %}
+                <form method="POST" action="{% url 'update_request' %}" class="action-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="request_id" value="{{ request.id }}">
+
+                    <button type="submit" name="action" value="approve" class="btn-approve">
+                        Approve
+                    </button>
+
+                    <button type="submit" name="action" value="reject" class="btn-reject">
+                        Reject
+                    </button>
+                </form>
+                {% else %}
+                    <span style="color: #888; font-size: 12px;">{{ request.status }}</span>
+                {% endif %}
+                <form method="POST" action="{% url 'admin_delete_request' request.id %}" style="display:inline;" onsubmit="return confirm('Delete this fertilizer request?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-reject" style="background:#fee2e2; color:#b91c1c; border:none; padding:5px 9px; cursor:pointer;" title="Delete request">🗑️</button>
+                </form>
+            </div>
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</div>
+
+{% endblock %}

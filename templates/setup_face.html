@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Setup Admin Face - Agrocycle</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+        body { 
+            background-color: #f3eee4; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h2 { color: #14532d; margin-top: 0; }
+        video {
+            width: 400px;
+            height: 300px;
+            border-radius: 8px;
+            background: #000;
+            object-fit: cover;
+            transform: scaleX(-1);
+            margin-bottom: 15px;
+        }
+        select, button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #14532d;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #0f3d1e; }
+        .footer-link { margin-top: 20px; text-decoration: none; color: #14532d; font-weight: bold; }
+        #message { font-weight: bold; margin-bottom: 15px; }
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📸 Capture Admin Face</h2>
+    <p>Please look at the camera and take a clear photo of your face.</p>
+    
+    <div id="message"></div>
+    
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="canvas" width="640" height="480"></canvas>
+    
+    <select id="cameraSelect" style="display:none;"></select>
+    
+    <button id="btnCapture">Capture & Save Face</button>
+    <br>
+    <a href="/login" class="footer-link">← Back to Login</a>
+</div>
+
+<script>
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvas');
+    const cameraSelect = document.getElementById('cameraSelect');
+    const btnCapture = document.getElementById('btnCapture');
+    const message = document.getElementById('message');
+    
+    let stream = null;
+
+    async function startCamera(deviceId = null) {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+        
+        const constraints = {
+            video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user", width: { ideal: 1280 } }
+        };
+        
+        try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = stream;
+            
+            if (cameraSelect.options.length === 0) {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                if (videoInputs.length > 0) {
+                    cameraSelect.innerHTML = '<option value="">-- Change Camera --</option>';
+                    videoInputs.forEach((device, i) => {
+                        const opt = document.createElement('option');
+                        opt.value = device.deviceId;
+                        opt.text = device.label || `Camera ${i+1}`;
+                        cameraSelect.appendChild(opt);
+                    });
+                    cameraSelect.style.display = 'block';
+                }
+            }
+        } catch (err) {
+            message.innerText = "Camera access denied.";
+            message.style.color = "red";
+        }
+    }
+
+    cameraSelect.addEventListener('change', (e) => {
+        if (e.target.value) startCamera(e.target.value);
+    });
+
+    btnCapture.addEventListener('click', async () => {
+        if (!stream) return;
+        
+        btnCapture.innerText = "Saving...";
+        btnCapture.disabled = true;
+        
+        const context = canvas.getContext('2d');
+        // Mirror the image to match what the user sees
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        
+        try {
+            const res = await fetch('/api/save_admin_image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: dataUrl })
+            });
+            const result = await res.json();
+            
+            if (result.status === 'success') {
+                message.innerText = "Face saved successfully! You can now log in.";
+                message.style.color = "green";
+                btnCapture.innerText = "Take Another Photo";
+                btnCapture.disabled = false;
+            } else {
+                message.innerText = "Error: " + result.message;
+                message.style.color = "red";
+                btnCapture.innerText = "Capture & Save Face";
+                btnCapture.disabled = false;
+            }
+        } catch(err) {
+            message.innerText = "Network Error.";
+            message.style.color = "red";
+            btnCapture.innerText = "Capture & Save Face";
+            btnCapture.disabled = false;
+        }
+    });
+
+    startCamera();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.page-title { font-size: 28px; margin-bottom: 25px; color: #0f3d1e; font-weight: 700; }
+.form-card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 35px; animation: fadeInUp 0.5s ease; border: 1px solid #e5e7eb; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 14px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+.form-group input:focus, .form-group textarea:focus { border-color: #14532d; outline: none; box-shadow: 0 0 0 3px rgba(20,83,45,0.15); }
+.btn-submit { background: #14532d; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 600; box-shadow: 0 4px 10px rgba(20,83,45,0.2); }
+.btn-submit:hover { background: #0f3d1e; }
+.table-card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 35px; animation: fadeInUp 0.5s ease; border: 1px solid #e5e7eb; }
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+th { background-color: #f8fafc; font-weight: 600; color: #475569; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+.btn-delete { background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
+.btn-delete:hover { background: #fca5a5; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h2 class="page-title" style="margin: 0;">🌱 Manage Organic Fertilizer Packages</h2>
+        <p style="margin: 5px 0 0 0; color: #6b7280; font-size: 14px;">List packaged organic fertilizers that farmers can purchase using their PlayPoints balance. Earn points and convert them to money!</p>
+    </div>
+    <div style="background: #fef08a; padding: 10px 18px; border-radius: 12px; border: 1px solid #fde047; text-align: right;">
+        <span style="font-size: 12px; color: #854d0e; font-weight: 600;">Earned Points Balance:</span>
+        <div style="font-size: 20px; font-weight: 800; color: #713f12;">⭐ {{ company.points|default:0 }} pts</div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+      <div style="padding: 12px 18px; margin-bottom: 25px; border-radius: 8px; color: white; font-weight: 600; background-color: {% if message.tags == 'success' %}#155724{% else %}#721c24{% endif %};">
+        {{ message }}
+      </div>
+    {% endfor %}
+{% endif %}
+
+<div class="form-card">
+    <h3 style="color: #14532d; margin-top: 0; font-size: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">➕ List New Organic Fertilizer Package</h3>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+            <div class="form-group">
+                <label>Package Name *</label>
+                <input type="text" name="name" placeholder="e.g. Bio-Enriched Vermicompost Pack" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Package Size / Weight *</label>
+                <input type="text" name="package_weight" placeholder="e.g. 25 kg Bag, 50 kg Bag, 5 Litre Can" value="25 kg" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description & Nutrient Benefits</label>
+            <textarea name="description" rows="3" placeholder="Describe composition, N-P-K value, recommended crops, and usage instructions..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div class="form-group">
+                <label>Cash Value (₹) *</label>
+                <input type="number" step="0.01" id="price_input" name="price" placeholder="e.g. 500.00" onchange="autoCalcPoints()" onkeyup="autoCalcPoints()" required>
+            </div>
+
+            <div class="form-group">
+                <label>Price in PlayPoints (⭐) *</label>
+                <input type="number" id="points_price_input" name="points_price" placeholder="e.g. 5000" required>
+                <small style="color: #6b7280; font-size: 11px; margin-top: 4px; display: block;">Standard rate: 10 PlayPoints = ₹1</small>
+            </div>
+
+            <div class="form-group">
+                <label>Stock Quantity Available *</label>
+                <input type="number" name="quantity" min="1" value="50" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Package Image (Optional)</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">List Fertilizer Package</button>
+    </form>
+</div>
+
+<div class="table-card">
+    <h3 style="color: #14532d; margin-top: 0; font-size: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">📦 Your Listed Fertilizer Packages</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Package</th>
+                    <th>Spec / Size</th>
+                    <th>Price (₹)</th>
+                    <th>PlayPoints Price</th>
+                    <th>Stock Left</th>
+                    <th>Listed Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in fertilizers %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 700; color: #14532d;">{{ f.name }}</div>
+                        <div style="font-size: 12px; color: #6b7280; max-width: 250px;">{{ f.description|truncatewords:8|default:"Standard organic package" }}</div>
+                    </td>
+                    <td><span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 12px;">{{ f.package_weight|default:"25 kg" }}</span></td>
+                    <td style="font-weight: 600;">₹{{ f.price }}</td>
+                    <td>
+                        <span style="background: #fef08a; color: #713f12; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px;">
+                            ⭐ {{ f.effective_points_price }} pts
+                        </span>
+                    </td>
+                    <td>
+                        {% if f.quantity > 0 %}
+                            <span style="color: #166534; font-weight: 700;">{{ f.quantity }} available</span>
+                        {% else %}
+                            <span style="color: #dc2626; font-weight: 700;">Out of Stock</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: #6b7280; font-size: 13px;">{{ f.created_at|date:"d M Y"|default:"N/A" }}</td>
+                    <td>
+                        <form method="POST" onsubmit="return confirm('Are you sure you want to remove this fertilizer package?');" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="fertilizer_id" value="{{ f.id }}">
+                            <button type="submit" class="btn-delete">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #6b7280; padding: 30px;">No fertilizer packages listed yet. Add your first package above!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="table-card">
+    <h3 style="color: #14532d; margin-top: 0; font-size: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">🌾 Orders Received from Farmers</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Farmer</th>
+                    <th>Package Ordered</th>
+                    <th>Qty</th>
+                    <th>Points Received</th>
+                    <th>Delivery Address</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td style="font-weight: 700; color: #6b7280;">#{{ o.id }}</td>
+                    <td>
+                        <div style="font-weight: 600; color: #111827;">{{ o.farmer.name }}</div>
+                        <div style="font-size: 12px; color: #6b7280;">📞 {{ o.farmer.phone }} | {{ o.farmer.email }}</div>
+                    </td>
+                    <td style="font-weight: 600; color: #14532d;">{{ o.fertilizer.name }}</td>
+                    <td>{{ o.quantity }} pkg</td>
+                    <td>
+                        <span style="background: #fef08a; color: #713f12; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px;">
+                            ⭐ +{{ o.points_spent }} pts
+                        </span>
+                    </td>
+                    <td style="font-size: 13px; color: #4b5563; max-width: 200px;">{{ o.delivery_address }}</td>
+                    <td>
+                        <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px;">{{ o.status }}</span>
+                    </td>
+                    <td style="color: #6b7280; font-size: 13px;">{{ o.date|date:"d M Y, h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: #6b7280; padding: 30px;">No package orders from farmers yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function autoCalcPoints() {
+    let price = parseFloat(document.getElementById('price_input').value) || 0;
+    if (price > 0) {
+        document.getElementById('points_price_input').value = Math.round(price * 10);
+    }
+}
+</script>
+{% endblock %}

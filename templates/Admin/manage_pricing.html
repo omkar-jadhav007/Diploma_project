@@ -1,0 +1,184 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+
+    .dashboard-container {
+        padding: 30px;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+        color: #0c3318;
+    }
+
+    .pricing-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .pricing-table {
+        width: 100%;
+        border-collapse: collapse;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .pricing-table th,
+    .pricing-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .pricing-table th {
+        background-color: #f8f9fa;
+        color: #0c3318;
+        font-weight: 600;
+    }
+
+    .btn-save {
+        background-color: #14532d;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .btn-save:hover {
+        background-color: #0c3318;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select.unit-select {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        width: 100%;
+        max-width: 200px;
+        background: #fff;
+    }
+
+    select.unit-select {
+        max-width: 140px;
+        cursor: pointer;
+    }
+
+    .add-new-section {
+        background: #fdfbf7;
+        border: 1px dashed #ccc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 30px;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <h1 class="page-header">⚙️ Manage Fixed Waste Pricing</h1>
+    <p>Set a standardized price per unit for all waste listings in the platform. Farmers will automatically be assigned
+        this price upon submission.</p>
+
+    <div class="pricing-card">
+        <h3>Existing Waste Types</h3>
+        <table class="pricing-table">
+            <thead>
+                <tr>
+                    <th>Waste Type Name</th>
+                    <th>Fixed Price (₹)</th>
+                    <th>Unit</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in pricing_data %}
+                <tr>
+                    <form method="POST">
+{% csrf_token %}
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="id" value="{{ item.id }}">
+                        <td><strong>{{ item.waste_type }}</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>₹</span>
+                                <input type="number" step="0.01" name="price" value="{{ item.price }}" required>
+                            </div>
+                        </td>
+                        <td>
+                            <select name="unit" class="unit-select">
+                                <option value="kg" {% if item.unit == 'kg' %}selected{% endif %}>/kg</option>
+                                <option value="quintal" {% if item.unit == 'quintal' %}selected{% endif %}>/quintal</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button type="submit" class="btn-save">Update</button>
+                        </td>
+                    </form>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align:center;">No waste types configured yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="add-new-section">
+        <h3 style="color: #0c3318; margin-bottom: 15px;">Add New Waste Category</h3>
+        <form method="POST" style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
+{% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div>
+                <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; color: #333;">Waste Name</label>
+                <input type="text" name="waste_type" placeholder="e.g. Corn Stalks" required
+                    style="max-width: none; width: 250px;">
+            </div>
+            <div>
+                <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; color: #333;">Price (₹)</label>
+                <input type="number" step="0.01" name="price" placeholder="0.00" required>
+            </div>
+            <div>
+                <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; color: #333;">Unit</label>
+                <select name="unit" class="unit-select" style="max-width: none; width: 140px;">
+                    <option value="kg">/kg</option>
+                    <option value="quintal">/quintal</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-save" style="margin-bottom: 2px;">+ Add Category</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

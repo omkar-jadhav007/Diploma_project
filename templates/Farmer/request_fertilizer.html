@@ -1,0 +1,303 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+       body {
+        background: url('https://fertilizer-machinery.com/wp-content/uploads/2018/11/homemade-organic-fertilizer.jpg') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+.page-title {
+    font-size: 26px;
+    margin-bottom: 25px;
+    color: #0f3d1e;
+}
+
+/* PlayPoints Calculator Styling */
+.points-calculator {
+    border: 2px solid #14532d;
+    background: #fff;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    margin-bottom: 30px;
+    max-width: 800px;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.calc-result {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f0f9f1;
+    border-radius: 8px;
+    display: none;
+    border-left: 5px solid #14532d;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.form-card {
+    background: #f3eee4;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    margin-bottom: 40px;
+    max-width: 800px;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+input, select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #14532d;
+    box-shadow: 0 0 5px rgba(20,83,45,0.3);
+}
+
+.discount-box {
+    background: #d4edda;
+    color: #155724;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    animation: fadeInUp 0.6s ease backwards;
+
+}
+
+.btn-submit {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background-color: #14532d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    animation: fadeInUp 0.6s ease backwards;
+}
+
+.btn-submit:hover {
+    background-color: #0f3d1e;
+}
+
+/* Table Styling */
+.table-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #0f3d1e;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #f3eee4;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+     animation: fadeInUp 0.6s ease backwards;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+     animation: fadeInUp 0.6s ease backwards;
+}
+
+th {
+    background-color: #d6cfc0;
+    font-weight: 600;
+}
+
+tr:not(:last-child) {
+    border-bottom: 1px solid #ddd;
+}
+
+/* Status badges */
+.status-approved { color: #155724; background-color: #d4edda; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.status-pending { color: #856404; background-color: #fff3cd; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.status-rejected { color: #721c24; background-color: #f8d7da; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<h2 class="page-title">Request Natural Fertilizer</h2>
+
+<div class="points-calculator">
+    <h3 style="color: #14532d; margin-bottom: 10px;">⭐ PlayPoint Discount Calculator</h3>
+    <p>Available Balance: <strong>{{ farmer.points }} Points</strong></p>
+    
+    <div class="form-group">
+        <label>Select Organic Fertilizer Type</label>
+        <select id="fertilizer_select" onchange="runPointCalculator()">
+            <option value="0" data-id="0">-- Choose Fertilizer --</option>
+            <option value="450" data-id="0">Organic Compost (₹450/bag)</option>
+            <option value="750" data-id="0">Bio-Liquid Nutrients (₹750/bottle)</option>
+            <option value="1200" data-id="0">Premium Vermicompost (₹1200/bag)</option>
+            <option value="1500" data-id="0">Natural Growth Booster (₹1500/kit)</option>
+            <optgroup label="From Companies">
+                {% for f in available_fertilizers %}
+                <option value="{{ f.price }}" data-id="{{ f.id }}">{{ f.name }} by {{ f.company_name }} (₹{{ f.price }})</option>
+                {% endfor %}
+            </optgroup>
+        </select>
+    </div>
+
+    <div id="calc_box" class="calc-result">
+        <p id="points_needed_text" style="font-weight: 600; color: #155724;"></p>
+        <p id="final_price_text" style="font-size: 20px; font-weight: bold; color: #14532d; margin-top: 5px;"></p>
+    </div>
+
+    <div style="margin-top: 15px; padding: 12px 16px; background: #fefce8; border: 1px solid #fde047; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span style="font-size: 13px; color: #854d0e; font-weight: 600;">🛍️ Want ready packages delivered directly using your PlayPoints?</span>
+        <a href="{% url 'farmer_packages' %}" style="background: #15803d; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 700;">Browse Packages Store &rarr;</a>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="discount-box">
+        🌿 Special Offer: Get Natural Fertilizer at 50% Discount
+    </div>
+
+    <form method="POST">
+{% csrf_token %}
+        <input type="hidden" name="company_fertilizer_id" id="hidden_fertilizer_id" value="0">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Crop Type *</label>
+                <input type="text" name="crop_type" required>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity Required (kg) *</label>
+                <input type="number" name="quantity" required>
+            </div>
+
+            <div class="form-group">
+                <label>Expected Harvest Date *</label>
+                <input type="date" name="harvest_date" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            Submit Request
+        </button>
+    </form>
+</div>
+
+<h3 class="table-title">Your Fertilizer Requests</h3>
+
+<table>
+    <tr>
+        <th>Crop</th>
+        <th>Quantity (kg)</th>
+        <th>Harvest Date</th>
+        <th>Status</th>
+        <th>Requested On</th>
+    </tr>
+
+    {% for request in requests %}
+    <tr>
+        <td>
+            {{ request.crop_type }}
+            {% if request.fertilizer_name %}
+            <br><small style="color: #666;">({{ request.fertilizer_name }} by {{ request.company_name }})</small>
+            {% endif %}
+        </td>
+        <td>{{ request.quantity }}</td>
+        <td>{{ request.harvest_date }}</td>
+        <td>
+            {% if request.status == 'Approved' %}
+                <span class="status-approved">Approved</span>
+            {% elif request.status == 'Rejected' %}
+                <span class="status-rejected">Rejected</span>
+            {% else %}
+                <span class="status-pending">Pending</span>
+            {% endif %}
+        </td>
+        <td>{{ request.request_date }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var today = new Date().toISOString().split('T')[0];
+    var dateInput = document.querySelector('input[name="harvest_date"]');
+    if (dateInput) {
+        dateInput.setAttribute('min', today);
+    }
+});
+
+function runPointCalculator() {
+    var select = document.getElementById('fertilizer_select');
+    var price = parseInt(select.value);
+    var fertId = select.options[select.selectedIndex].getAttribute('data-id');
+    var userPoints = parseInt('{{ farmer.points|default:0 }}') || 0;
+    var box = document.getElementById('calc_box');
+    
+    // Update hidden input for form submission
+    document.getElementById('hidden_fertilizer_id').value = fertId || '0';
+    
+    if (price > 0) {
+        box.style.display = "block";
+        
+        // Logic: 10 points = ₹1 discount. 
+        // Max discount capped at 50% of the fertilizer price.
+        let pointValueInCash = Math.floor(userPoints / 10);
+        let maxAllowedDiscount = price * 0.5;
+        
+        let finalDiscount = Math.min(pointValueInCash, maxAllowedDiscount);
+        let pointsToDebit = finalDiscount * 10;
+        let finalPrice = price - finalDiscount;
+
+        document.getElementById('points_needed_text').innerText = 
+            `Points to be used: ${pointsToDebit} (Savings: ₹${finalDiscount})`;
+        document.getElementById('final_price_text').innerText = 
+            `Your Price: ₹${finalPrice}`;
+    } else {
+        box.style.display = "none";
+    }
+}
+</script>
+
+{% endblock %}

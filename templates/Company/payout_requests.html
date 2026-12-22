@@ -1,0 +1,198 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.page-title { font-size: 28px; margin-bottom: 25px; color: #0f3d1e; font-weight: 700; }
+.hero-payout {
+    background: linear-gradient(135deg, #854d0e, #ca8a04);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(133,77,14,0.25);
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+.balance-card {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    border: 2px solid #fde047;
+    padding: 20px 30px;
+    border-radius: 16px;
+    text-align: right;
+}
+.balance-card h2 {
+    margin: 0;
+    font-size: 34px;
+    color: #fff;
+    font-weight: 800;
+}
+.form-card {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    margin-bottom: 35px;
+    border: 1px solid #e5e7eb;
+}
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 14px; }
+.form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: #854d0e; outline: none; box-shadow: 0 0 0 3px rgba(133,77,14,0.15);
+}
+.btn-submit-payout {
+    background: #854d0e; color: white; padding: 14px 28px; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(133,77,14,0.25); transition: 0.2s;
+}
+.btn-submit-payout:hover { background: #713f12; }
+.table-card {
+    background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;
+}
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+th { background-color: #f8fafc; font-weight: 600; color: #475569; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-pending { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+.badge-approved { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+.badge-rejected { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+</style>
+
+<!-- Hero / Balance Section -->
+<div class="hero-payout">
+    <div>
+        <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 800;">💰 Request Money / Payout from Admin</h1>
+        <p style="margin: 0; font-size: 14px; opacity: 0.95; max-width: 550px;">
+            Redeem the PlayPoints earned from selling organic fertilizer packages to farmers into real cash transfer directly from the platform Admin!
+        </p>
+    </div>
+    <div class="balance-card">
+        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #fef08a;">Available PlayPoints</div>
+        <h2>⭐ {{ company.points|default:0 }}</h2>
+        <div style="font-size: 13px; color: #fff; margin-top: 4px; font-weight: 600;">Convertible to: <strong>₹{{ points_in_inr|default:'0.00' }}</strong></div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+      <div style="padding: 14px 20px; margin-bottom: 25px; border-radius: 10px; color: white; font-weight: 600; background-color: {% if message.tags == 'success' %}#155724{% elif message.tags == 'error' %}#721c24{% else %}#0c5460{% endif %};">
+        {{ message }}
+      </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Payout Request Form -->
+<div class="form-card">
+    <h3 style="color: #854d0e; margin-top: 0; font-size: 19px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">💸 Submit Payout Request</h3>
+
+    {% if company.points > 0 %}
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+            <div class="form-group">
+                <label>PlayPoints to Redeem *</label>
+                <input type="number" id="points_input" name="points" min="1" max="{{ company.points }}" value="{{ company.points }}" onchange="updatePayoutEstimate()" onkeyup="updatePayoutEstimate()" required>
+                <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">Max available: {{ company.points }} PlayPoints</small>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Mode / Method *</label>
+                <select name="payment_method" required>
+                    <option value="Bank Transfer">Bank Transfer (NEFT / IMPS / RTGS)</option>
+                    <option value="UPI Transfer">UPI Transfer (Google Pay, PhonePe, Paytm)</option>
+                    <option value="Direct Bank Deposit">Direct Bank Deposit</option>
+                    <option value="Cheque">Company Cheque</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Payment & Bank Account Details *</label>
+            <textarea name="account_details" rows="3" placeholder="Bank Name, Account Holder Name, A/C Number, IFSC Code, or UPI ID (e.g. company@okhdfcbank)" required></textarea>
+        </div>
+
+        <div style="background: #fefce8; border: 1px solid #fde047; padding: 16px 20px; border-radius: 12px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <span style="font-weight: 700; color: #854d0e; font-size: 15px;">Estimated Money Payout:</span>
+                <div style="color: #6b7280; font-size: 12px;">Conversion rate: 10 PlayPoints = ₹1.00 INR</div>
+            </div>
+            <div id="payout_estimate" style="font-size: 26px; font-weight: 800; color: #15803d;">₹{{ points_in_inr }}</div>
+        </div>
+
+        <button type="submit" class="btn-submit-payout">Submit Money Request to Admin &rarr;</button>
+    </form>
+    {% else %}
+    <div style="text-align: center; padding: 30px; color: #6b7280;">
+        <div style="font-size: 40px; margin-bottom: 10px;">⭐</div>
+        <h4 style="color: #854d0e; margin: 0 0 8px 0;">No PlayPoints Available to Redeem</h4>
+        <p style="margin: 0 0 15px 0;">You need PlayPoints to request money. Sell organic fertilizer packages to farmers to accumulate points!</p>
+        <a href="{% url 'manage_fertilizers' %}" style="display: inline-block; background: #14532d; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">List Fertilizer Packages Now &rarr;</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- History of Payout Requests -->
+<div class="table-card">
+    <h3 style="color: #854d0e; margin-top: 0; font-size: 19px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">📜 Payout Requests History</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Req ID</th>
+                    <th>Points Redeemed</th>
+                    <th>Money Amount (₹)</th>
+                    <th>Payment Mode</th>
+                    <th>Account Details</th>
+                    <th>Status</th>
+                    <th>Admin Remarks / UTR</th>
+                    <th>Requested Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payouts %}
+                <tr>
+                    <td style="font-weight: 700; color: #6b7280;">#{{ p.id }}</td>
+                    <td>
+                        <span style="font-weight: 700; color: #854d0e;">⭐ {{ p.points }} pts</span>
+                    </td>
+                    <td style="font-weight: 800; color: #15803d; font-size: 15px;">₹{{ p.amount }}</td>
+                    <td style="font-weight: 600; color: #374151;">{{ p.payment_method }}</td>
+                    <td style="font-size: 12px; color: #4b5563; max-width: 200px;">{{ p.account_details|truncatechars:40 }}</td>
+                    <td>
+                        {% if p.status == 'Approved' %}
+                            <span class="badge-approved">✔ Approved / Paid</span>
+                        {% elif p.status == 'Rejected' %}
+                            <span class="badge-rejected">✖ Rejected (Points Refunded)</span>
+                        {% else %}
+                            <span class="badge-pending">⏳ Pending Admin</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 13px; color: #374151;">
+                        {% if p.admin_notes %}
+                            <strong>{{ p.admin_notes }}</strong>
+                        {% else %}
+                            <span style="color: #9ca3af; font-style: italic;">No notes</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: #6b7280; font-size: 13px;">{{ p.created_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: #6b7280; padding: 30px;">No payout requests made yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function updatePayoutEstimate() {
+    let pts = parseInt(document.getElementById('points_input').value) || 0;
+    let inr = (pts / 10).toFixed(2);
+    document.getElementById('payout_estimate').innerText = '₹' + parseFloat(inr).toLocaleString('en-IN', {minimumFractionDigits: 2});
+}
+</script>
+{% endblock %}

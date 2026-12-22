@@ -1,0 +1,144 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    
+   body {
+        background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+.page-title {
+    font-size: 26px;
+    margin-bottom: 25px;
+    color: #0f3d1e;
+}
+
+.contract-card {
+    background: #f3eee4;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    max-width: 900px;
+}
+
+.contract-card h3 {
+    margin-bottom: 15px;
+    color: #14532d;
+}
+
+.contract-card p {
+    margin-bottom: 12px;
+    line-height: 1.6;
+    color: #333;
+}
+
+.contract-terms {
+    background: #e8dfcf;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.contract-terms ul {
+    padding-left: 20px;
+}
+
+.contract-terms li {
+    margin-bottom: 10px;
+}
+
+.status-box {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.status-accepted {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.btn-accept {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background-color: #14532d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.btn-accept:hover {
+    background-color: #0f3d1e;
+}
+
+.contract-info {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #555;
+}
+</style>
+
+<h2 class="page-title">Digital Contract Agreement</h2>
+
+<div class="contract-card">
+
+    <h3>Agrocycle Fertilizer & Waste Agreement</h3>
+
+    <p>
+        This agreement is made between <strong>Agrocycle</strong> and the registered farmer.
+        By accepting this contract, you agree to the following terms:
+    </p>
+
+    <div class="contract-terms">
+        <ul>
+            <li>You will receive natural fertilizer at a <strong>% discounted on price according to your points</strong>.</li>
+            <li>You agree to sell your farm waste to Agrocycle after harvesting.</li>
+            <li>The waste will be resold to fertilizer companies.</li>
+            <li>All waste listings are subject to admin approval.</li>
+            <li>Violation of agreement may result in contract cancellation.</li>
+        </ul>
+    </div>
+
+    <!-- Contract Status -->
+    {% if contract_status == "Accepted" %}
+        <div class="status-box status-accepted">
+            ✔ Contract Accepted on {{ contract_date }}
+        </div>
+    {% else %}
+        <div class="status-box status-pending">
+            ⏳ Contract Not Accepted Yet
+        </div>
+
+        <form method="POST">
+{% csrf_token %}
+            <button type="submit" class="btn-accept">
+                Accept Contract
+            </button>
+        </form>
+    {% endif %}
+
+    <div class="contract-info">
+        Once accepted, this agreement will remain active until terminated by Agrocycle administration.
+    </div>
+
+</div>
+
+{% endblock %}

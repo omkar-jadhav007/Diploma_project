@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2 class="page-title">Purchase History</h2>
+
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+
+    :root {
+        --primary-green: #0f3d1e;
+        --accent-green: #14532d;
+        --bg-cream: #f3eee4;
+        --border-tan: #d6cfc0;
+    }
+
+    .page-title {
+        font-size: 28px;
+        margin-bottom: 25px;
+        color: var(--primary-green);
+        font-weight: 700;
+        animation: fadeInUp 0.6s ease backwards;
+
+    }
+
+    .table-wrapper {
+        background: var(--bg-cream);
+        padding: 20px;
+        border-radius: 18px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        overflow-x: auto;
+        animation: fadeInUp 0.6s ease backwards;
+
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease backwards;
+
+    }
+
+    th {
+        background: var(--border-tan);
+        color: var(--primary-green);
+        font-weight: 600;
+        padding: 16px;
+        text-align: left;
+
+    }
+
+    td {
+        padding: 16px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .price-text {
+        color: var(--accent-green);
+        font-weight: 700;
+    }
+
+    .date-text {
+        font-size: 13px;
+        color: #666;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        color: #999;
+
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Waste Type</th>
+                <th>Farmer</th>
+                <th>Quantity</th>
+                <th>Total Cost</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for record in history %}
+            <tr>
+                <td class="date-text">
+                    {{ record.date|date:"d M, Y"|default:"N/A" }}
+                </td>
+                <td><strong>{{ record.waste_type }}</strong></td>
+                <td>{{ record.farmer_name }}</td>
+                <td>{{ record.quantity }} kg</td>
+                <td class="price-text">₹{{ record.total_cost }}</td>
+                <td>
+                    <span class="status-completed">
+                        {{ record.status|default:'Completed' }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-state">
+                    No purchase history found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

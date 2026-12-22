@@ -1,0 +1,135 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2 class="page-title">View Waste Listings</h2>
+
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+
+    .page-title {
+        font-size: 28px;
+        margin-bottom: 30px;
+        color: #0f3d1e;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .table-wrapper {
+        background: #f3eee4;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    th,
+    td {
+        padding: 14px;
+        text-align: left;
+    }
+
+    th {
+        background: #d6cfc0;
+        font-weight: 600;
+    }
+
+    .status-approved {
+        background: #d4edda;
+        color: #155724;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-sold {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="table-wrapper">
+    <table>
+        <tr>
+            <th>Farmer</th>
+            <th>Image</th>
+            <th>Waste Type</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Status</th>
+        </tr>
+
+        {% for waste in wastes %}
+        <tr>
+            <td>{{ waste.farmer_name }}</td>
+            <td>
+                {% if waste.image %}
+                <img src="{{ waste.image.url }}" alt="Waste Image"
+                    style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                {% else %}
+                <span style="color: #999; font-size: 11px; font-style: italic;">No Image</span>
+                {% endif %}
+            </td>
+            <td>{{ waste.waste_type }}</td>
+            <td>{{ waste.quantity }}</td>
+            <td>₹{{ waste.price }}</td>
+            <td>
+                {% if waste.status == "Approved" %}
+                <span class="status-approved">Approved</span>
+                {% elif waste.status == "Sold" %}
+                <span class="status-sold">Sold</span>
+                {% else %}
+                <span class="status-pending">Pending</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+</div>
+
+{% endblock %}

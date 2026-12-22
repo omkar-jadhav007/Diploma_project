@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+    .profile-card { max-width:620px; margin:0 auto; background:rgba(255,255,255,0.95); padding:30px;
+        border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.1); }
+    .profile-card h2 { color:#14532d; margin-bottom:20px; }
+    .profile-card label { display:block; font-weight:600; font-size:13px; color:#444; margin:12px 0 4px; }
+    .profile-card input[type=text], .profile-card input[type=number], .profile-card textarea {
+        width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; }
+    .profile-card input[readonly] { background:#f1f1f1; color:#666; }
+    .profile-card .save { margin-top:20px; padding:11px 28px; background:#14532d; color:#fff; border:none;
+        border-radius:10px; cursor:pointer; font-weight:600; }
+    .profile-card .save:hover { background:#0f3d1e; }
+    .avatar-row { display:flex; align-items:center; gap:20px; margin-bottom:10px; }
+    .avatar { width:110px; height:110px; border-radius:50%; object-fit:cover; border:3px solid #14532d; }
+    .avatar-ph { width:110px; height:110px; border-radius:50%; background:#14532d; color:#fff;
+        display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; }
+    .hint { font-size:12px; color:#777; }
+</style>
+
+<div class="profile-card">
+    <h2>🏢 Company Profile</h2>
+    {% for message in messages %}
+        <div style="padding:10px 12px; margin-bottom:14px; border-radius:8px; font-size:14px; {% if message.tags == 'success' %}background:#d4edda; color:#155724;{% else %}background:#f8d7da; color:#721c24;{% endif %}">{{ message }}</div>
+    {% endfor %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Company name</label>
+        <input type="text" name="company_name" value="{% if posted %}{{ posted.company_name }}{% else %}{{ company.company_name }}{% endif %}" required>
+
+        <label>Email (cannot be changed)</label>
+        <input type="text" value="{{ company.email }}" readonly>
+
+        <label>Mobile number (cannot be changed)</label>
+        <input type="text" value="{{ company.phone }}" readonly>
+
+        <label>Address</label>
+        <textarea name="address" rows="3" required>{% if posted %}{{ posted.address }}{% else %}{{ company.address|default:"" }}{% endif %}</textarea>
+
+        <label>Member since</label>
+        <input type="text" value="{{ company.created_at|date:'d M Y' }}" readonly>
+
+        <button type="submit" class="save">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

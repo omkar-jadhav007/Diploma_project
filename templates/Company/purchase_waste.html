@@ -1,0 +1,224 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    body {
+        background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: rgba(232, 223, 207, 0.65);
+    }
+
+    :root {
+        --primary-green: #0f3d1e;
+        --accent-green: #14532d;
+        --bg-cream: #f3eee4;
+        --border-tan: #d6cfc0;
+        --danger-red: #c82333;
+    }
+
+    .page-title {
+        font-size: 28px;
+        margin-bottom: 25px;
+        color: var(--primary-green);
+        font-weight: 700;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    .table-wrapper {
+        background: var(--bg-cream);
+        padding: 20px;
+        border-radius: 18px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        overflow-x: auto;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+
+    th {
+        background: var(--border-tan);
+        color: var(--primary-green);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        padding: 16px;
+    }
+
+    td {
+        padding: 16px;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: middle;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Form Styling */
+    .purchase-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    input[type="number"] {
+        width: 90px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+        transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+        border-color: var(--accent-green);
+        outline: none;
+    }
+
+    .btn-buy {
+        background-color: var(--accent-green);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-buy:hover {
+        background-color: var(--primary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Flash Messages */
+    .flash {
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+
+    .flash-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .flash-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #999;
+        font-style: italic;
+    }
+
+    .price-tag {
+        color: var(--accent-green);
+        font-weight: 700;
+        font-size: 1.1em;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<h2 class="page-title">Available Waste for Purchase</h2>
+
+
+{% if messages %}
+{% for message in messages %}
+<div class="flash flash-{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+    {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Farmer Name</th>
+                <th>Image</th>
+                <th>Waste Material</th>
+                <th>Stock (kg)</th>
+                <th>Price / kg</th>
+                <th>Quantity to Buy</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for waste in wastes %}
+            <tr>
+                <td><strong>{{ waste.farmer_name }}</strong></td>
+                <td>
+                    {% if waste.image %}
+                    <img src="{{ waste.image.url }}" alt="Waste Image"
+                        style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    {% else %}
+                    <span style="color: #999; font-size: 11px; font-style: italic;">No Image</span>
+                    {% endif %}
+                </td>
+                <td>{{ waste.waste_type }}</td>
+                <td>{{ waste.quantity }} kg</td>
+                <td class="price-tag">₹{{ waste.price }}</td>
+                <form method="POST" action="{% url 'purchase_action' %}">
+{% csrf_token %}
+                    <td>
+                        <input type="hidden" name="waste_id" value="{{ waste.id }}">
+                        <input type="number" name="purchase_quantity" min="1" max="{{ waste.quantity }}" placeholder="0"
+                            required>
+                    </td>
+                    <td>
+                        <button type="submit" class="btn-buy">Confirm Purchase</button>
+                    </td>
+                </form>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="empty-state">
+                    No approved waste listings currently available for purchase.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,299 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+.page-title { font-size: 28px; margin-bottom: 25px; color: #0f3d1e; font-weight: 700; }
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+.stat-card h4 { margin: 0 0 6px 0; font-size: 13px; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; }
+.stat-card h2 { margin: 0; font-size: 30px; font-weight: 800; color: #1e293b; }
+
+.filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.filter-chip {
+    padding: 8px 16px;
+    background: #f1f5f9;
+    border-radius: 20px;
+    text-decoration: none;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+.filter-chip.active {
+    background: #14532d;
+    color: white;
+}
+
+.table-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+}
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+th { background-color: #f8fafc; font-weight: 600; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.badge-pending { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+.badge-approved { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+.badge-rejected { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+
+.btn-approve {
+    background: #15803d; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; transition: 0.2s;
+}
+.btn-approve:hover { background: #166534; }
+.btn-reject {
+    background: #dc2626; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; transition: 0.2s;
+}
+.btn-reject:hover { background: #b91c1c; }
+
+/* Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+.modal-box {
+    background: white;
+    border-radius: 18px;
+    max-width: 460px;
+    width: 90%;
+    padding: 26px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h2 class="page-title" style="margin: 0;">🏢 Company Payout & Money Requests</h2>
+        <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px;">Review and process PlayPoints-to-money redemption requests submitted by companies.</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" style="background: #f1f5f9; color: #334155; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">&larr; Back to Dashboard</a>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+      <div style="padding: 12px 18px; margin-bottom: 25px; border-radius: 8px; color: white; font-weight: 600; background-color: {% if message.tags == 'success' %}#155724{% elif message.tags == 'info' %}#0c5460{% else %}#721c24{% endif %};">
+        {{ message }}
+      </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <h4>Total Requests</h4>
+        <h2>{{ stats.total_requests }}</h2>
+    </div>
+    <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+        <h4 style="color: #b45309;">Pending Review</h4>
+        <h2 style="color: #b45309;">{{ stats.pending_requests }}</h2>
+    </div>
+    <div class="stat-card" style="border-left: 4px solid #10b981;">
+        <h4 style="color: #047857;">Total Paid Out (₹)</h4>
+        <h2 style="color: #047857;">₹{{ stats.approved_amount|floatformat:'2' }}</h2>
+    </div>
+    <div class="stat-card" style="border-left: 4px solid #eab308;">
+        <h4 style="color: #854d0e;">PlayPoints Redeemed</h4>
+        <h2 style="color: #854d0e;">⭐ {{ stats.total_points_redeemed }}</h2>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <a href="?status=all" class="filter-chip {% if current_filter == 'all' %}active{% endif %}">All Requests</a>
+    <a href="?status=Pending" class="filter-chip {% if current_filter == 'Pending' %}active{% endif %}">Pending Review ({{ stats.pending_requests }})</a>
+    <a href="?status=Approved" class="filter-chip {% if current_filter == 'Approved' %}active{% endif %}">Approved</a>
+    <a href="?status=Rejected" class="filter-chip {% if current_filter == 'Rejected' %}active{% endif %}">Rejected</a>
+</div>
+
+<!-- Requests Table -->
+<div class="table-card">
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Req #</th>
+                    <th>Company Information</th>
+                    <th>PlayPoints</th>
+                    <th>Amount (₹)</th>
+                    <th>Payment Method & Account Details</th>
+                    <th>Status</th>
+                    <th>Admin Note / UTR</th>
+                    <th>Requested On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payouts %}
+                <tr>
+                    <td style="font-weight: 700; color: #64748b;">#{{ p.id }}</td>
+                    <td>
+                        <div style="font-weight: 700; color: #1e293b;">🏢 {{ p.company.company_name }}</div>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 2px;">✉️ {{ p.company.email }}</div>
+                        <div style="font-size: 12px; color: #64748b;">📞 {{ p.company.phone }}</div>
+                    </td>
+                    <td>
+                        <span style="font-weight: 700; color: #854d0e; background: #fef9c3; padding: 4px 8px; border-radius: 8px;">⭐ {{ p.points }}</span>
+                    </td>
+                    <td>
+                        <span style="font-size: 16px; font-weight: 800; color: #15803d;">₹{{ p.amount }}</span>
+                    </td>
+                    <td style="max-width: 250px;">
+                        <div style="font-weight: 600; color: #1e293b; font-size: 13px;">{{ p.payment_method }}</div>
+                        <pre style="white-space: pre-wrap; font-family: inherit; font-size: 12px; color: #475569; background: #f8fafc; padding: 8px; border-radius: 6px; margin: 4px 0 0 0; border: 1px solid #e2e8f0;">{{ p.account_details }}</pre>
+                    </td>
+                    <td>
+                        {% if p.status == 'Approved' %}
+                            <span class="badge-approved">✔ Approved</span>
+                        {% elif p.status == 'Rejected' %}
+                            <span class="badge-rejected">✖ Rejected</span>
+                        {% else %}
+                            <span class="badge-pending">⏳ Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 12px; color: #475569;">
+                        {% if p.admin_notes %}
+                            <strong>{{ p.admin_notes }}</strong>
+                        {% else %}
+                            <span style="color: #94a3b8; font-style: italic;">None</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 12px; color: #64748b; white-space: nowrap;">
+                        {{ p.created_at|date:"d M Y, h:i A" }}
+                    </td>
+                    <td style="white-space: nowrap;">
+                        {% if p.status == 'Pending' %}
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn-approve modal-trigger-btn"
+                                    data-action="approve"
+                                    data-id="{{ p.id }}"
+                                    data-company="{{ p.company.company_name }}"
+                                    data-amount="{{ p.amount }}"
+                                    data-points="{{ p.points }}">Approve</button>
+                                <button type="button" class="btn-reject modal-trigger-btn"
+                                    data-action="reject"
+                                    data-id="{{ p.id }}"
+                                    data-company="{{ p.company.company_name }}"
+                                    data-amount="{{ p.amount }}"
+                                    data-points="{{ p.points }}">Reject</button>
+                            </div>
+                        {% else %}
+                            <span style="font-size: 12px; color: #94a3b8; font-style: italic;">Processed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: #94a3b8; padding: 40px;">No payout requests found for the selected filter.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Action Modal -->
+<div id="actionModal" class="modal-overlay">
+    <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 15px;">
+            <h3 id="modal_title" style="margin: 0; color: #14532d; font-size: 19px;">Process Payout Request</h3>
+            <button type="button" onclick="closeActionModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+        </div>
+
+        <form id="action_form" method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="modal_action">
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 14px;">
+                <div id="modal_company" style="font-weight: 700; color: #1e293b;"></div>
+                <div id="modal_amount_text" style="color: #15803d; font-weight: 700; margin-top: 4px;"></div>
+                <div id="modal_warning_text" style="color: #dc2626; font-size: 12px; margin-top: 6px; display: none;">
+                    Note: Rejecting will automatically refund the PlayPoints back to the company.
+                </div>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="display: block; font-weight: 600; color: #374151; margin-bottom: 6px; font-size: 14px;" id="modal_note_label">Admin Remarks / Transaction UTR Reference:</label>
+                <textarea name="admin_notes" id="modal_notes" rows="3" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box;" placeholder="e.g. Bank Transfer UTR: 9283749283 processed via HDFC..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button type="button" onclick="closeActionModal()" style="flex: 1; padding: 11px; background: #e2e8f0; color: #334155; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Cancel</button>
+                <button type="submit" id="modal_confirm_btn" style="flex: 2; padding: 11px; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">Confirm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.modal-trigger-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var action = this.getAttribute('data-action');
+            var payoutId = this.getAttribute('data-id');
+            var companyName = this.getAttribute('data-company');
+            var amount = this.getAttribute('data-amount');
+            var points = parseInt(this.getAttribute('data-points')) || 0;
+            openActionModal(action, payoutId, companyName, amount, points);
+        });
+    });
+});
+
+function openActionModal(action, payoutId, companyName, amount, points) {
+    document.getElementById('modal_action').value = action;
+    document.getElementById('action_form').action = '/admin/payout/' + payoutId + '/update';
+    document.getElementById('modal_company').innerText = 'Company: ' + companyName;
+    document.getElementById('modal_amount_text').innerText = 'Payout: ₹' + amount + ' (⭐ ' + Number(points).toLocaleString() + ' PlayPoints)';
+    
+    var title = document.getElementById('modal_title');
+    var btn = document.getElementById('modal_confirm_btn');
+    var warning = document.getElementById('modal_warning_text');
+    var label = document.getElementById('modal_note_label');
+    var notes = document.getElementById('modal_notes');
+    
+    if (action === 'approve') {
+        title.innerText = 'Approve & Confirm Money Payout';
+        btn.innerText = 'Approve & Mark Paid';
+        btn.style.background = '#15803d';
+        warning.style.display = 'none';
+        label.innerText = 'Bank UTR / Transaction Reference:';
+        notes.placeholder = 'e.g. UTR: 9182736450 successfully transferred.';
+    } else {
+        title.innerText = 'Reject Payout Request';
+        btn.innerText = 'Reject Request (Refund Points)';
+        btn.style.background = '#dc2626';
+        warning.style.display = 'block';
+        label.innerText = 'Reason for Rejection:';
+        notes.placeholder = 'e.g. Incorrect bank account number or invalid IFSC code.';
+    }
+    
+    document.getElementById('actionModal').style.display = 'flex';
+}
+
+function closeActionModal() {
+    document.getElementById('actionModal').style.display = 'none';
+}
+</script>
+{% endblock %}

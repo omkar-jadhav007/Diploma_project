@@ -1,0 +1,825 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Agrocycle - Sustainable Agriculture Platform</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #e8dfcf;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: linear-gradient(to right, #0f3d1e, #14532d);
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        .btn-login {
+            padding: 8px 18px;
+            background-color: #f3eee4;
+            color: #14532d;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-login:hover {
+            background-color: white;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            text-align: center;
+            padding: 120px 20px;
+
+            background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+            url("{% static 'images/farm-bg.jpg' %}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        /* ===== FEATURES ===== */
+        .features {
+            padding: 60px 40px;
+        }
+
+        .features h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #0f3d1e;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(20, 83, 45, 0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 15px 35px rgba(20, 83, 45, 0.2);
+            border-color: rgba(20, 83, 45, 0.3);
+        }
+
+        .feature-image-wrapper {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .feature-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .feature-card:hover .feature-image-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .feature-card-content {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 12px;
+            color: #14532d;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-card p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .feature-btn {
+            align-self: flex-start;
+            padding: 8px 16px;
+            background: #f3eee4;
+            color: #14532d;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .feature-btn:hover {
+            background: #14532d;
+            color: white;
+        }
+
+        /* ===== CTA SECTION ===== */
+        .cta {
+            text-align: center;
+            padding: 70px 20px;
+            background: #14532d;
+            color: white;
+        }
+
+        .cta h2 {
+            margin-bottom: 20px;
+        }
+
+        .cta a {
+            padding: 12px 25px;
+            background: #f3eee4;
+            color: #14532d;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .cta a:hover {
+            background: white;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: #0f3d1e;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* ===== ABOUT US ===== */
+        .about {
+            padding: 80px 40px;
+            background-color: #f3eee4;
+            text-align: center;
+        }
+
+        .about h2 {
+            margin-bottom: 30px;
+            color: #0f3d1e;
+            font-size: 32px;
+        }
+
+        .about-card {
+            background: white;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap-reverse;
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .about-image {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .about-image img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transition: transform 0.5s ease;
+        }
+
+        .about-image img:hover {
+            transform: scale(1.03);
+        }
+
+        .about-card h3 {
+            color: #14532d;
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+
+        .about-card .subtitle {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .about-card p {
+            color: #444;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .social-links {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .social-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .social-item a {
+            color: #14532d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .social-item a:hover {
+            color: #0f3d1e;
+            text-decoration: underline;
+        }
+
+        /* ===== TICKER ===== */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background-color: rgba(30, 127, 79, 0.7);
+            backdrop-filter: blur(5px);
+            color: white;
+            padding: 10px 0;
+            box-sizing: border-box;
+            display: flex;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: ticker 18s linear infinite;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translate3d(0, 0, 0);
+            }
+
+            100% {
+                transform: translate3d(-100%, 0, 0);
+            }
+        }
+
+        /* ===== CUSTOM FOOTER ===== */
+        .custom-footer {
+            background-color: #0c3318;
+            color: #e8dfcf;
+            padding: 40px 60px 20px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin-top: 40px;
+        }
+
+        .custom-footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+        }
+
+        .footer-col {
+            flex: 1;
+            min-width: 250px;
+            margin-right: 20px;
+        }
+
+        .footer-col h3 {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #f3eee4;
+            font-family: inherit;
+        }
+
+        .footer-links-grid {
+            display: flex;
+        }
+
+        .footer-links-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .footer-links-list li {
+            margin-bottom: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-links-list li a {
+            color: #e8dfcf;
+            text-decoration: none;
+        }
+
+        .footer-links-list li a:hover {
+            text-decoration: underline;
+            color: #f59e0b;
+        }
+
+        .footer-links-list li::before {
+            content: "›";
+            margin-right: 8px;
+            font-size: 18px;
+            line-height: 1;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .rss-badge {
+            background-color: #ff6600;
+            color: white;
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 2px;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        .lang-selector-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .lang-dropdown {
+            padding: 6px 10px;
+            font-size: 13px;
+            border: none;
+            border-radius: 3px;
+            color: #333;
+            outline: none;
+            width: 140px;
+        }
+
+        .visitor-count {
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .counter-digits {
+            display: flex;
+            gap: 2px;
+        }
+
+        .counter-digits span {
+            background: linear-gradient(to bottom, #444, #111);
+            color: white;
+            padding: 3px 6px;
+            border-radius: 2px;
+            font-family: monospace;
+            font-size: 14px;
+            border: 1px solid #000;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            font-size: 12px;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-bottom-logos {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Floating elements */
+        .floating-whatsapp {
+            position: fixed;
+            bottom: 30px;
+            right: 80px;
+            background-color: #2b7a3b;
+            color: white;
+            border-radius: 30px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-weight: normal;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            border: 1px solid white;
+        }
+
+        .floating-whatsapp:hover {
+            background-color: #1e5c2b;
+        }
+
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            background-color: #799564;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            border: 1px solid white;
+        }
+
+        .scroll-top-btn:hover {
+            background-color: #5c744c;
+        }
+
+        .side-requirement-btn {
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%) rotate(180deg);
+            writing-mode: vertical-rl;
+            background-color: #111;
+            color: white;
+            padding: 15px 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            letter-spacing: 0.5px;
+            border-top-left-radius: 5px;
+            border-bottom-left-radius: 5px;
+            z-index: 1000;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .side-requirement-btn:hover {
+            background-color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2>🌿 Agrocycle</h2>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <a href="#about"
+                style="color: white; text-decoration: none; font-weight: 600; font-size: 16px; margin-right: 15px; border-bottom: 2px solid transparent; transition: 0.3s;"
+                onmouseover="this.style.borderBottom='2px solid white'"
+                onmouseout="this.style.borderBottom='2px solid transparent'">About Us</a>
+            <div id="google_translate_element"></div>
+            <a href="/login" class="btn-login">Login</a>
+            <a href="/register" class="btn-login">Register</a>
+        </div>
+    </div>
+
+    <!-- News Ticker -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            🌿 Welcome to Agrocycle! Empowering farmers and building a sustainable future. Request fertilizer and manage
+            farm waste today! 🌿
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero" data-aos="fade-in" data-aos-duration="1500">
+        <h1>Natural Fertilizer & Farm Waste Management</h1>
+        <p>
+            Agrocycle connects farmers, fertilizer companies, and administrators
+            to build a sustainable agricultural ecosystem.
+            Get fertilizer at 50% discount and convert farm waste into value.
+        </p>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features">
+        <h2 data-aos="fade-down" data-aos-duration="800">Platform Features</h2>
+
+        <div class="card-container">
+
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-image-wrapper">
+                    <img src="{% static 'images/1.jpg' %}"
+                        alt="Farmer in field">
+                </div>
+                <div class="feature-card-content">
+                    <h3>👨‍🌾 For Farmers</h3>
+                    <p>
+                        Request natural fertilizer at discounted rates,
+                        add waste listings after harvest,
+                        and manage digital contracts securely.
+                    </p>
+                    <a href="/login" class="feature-btn">Farmer Portal &rarr;</a>
+                </div>
+            </div>
+
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-image-wrapper">
+                    <img src="{% static 'images/farm-bg.jpg' %}"
+                        alt="Agri-business Logistics">
+                </div>
+                <div class="feature-card-content">
+                    <h3>🏭 For Companies</h3>
+                    <p>
+                        View available waste listings,
+                        purchase farm waste,
+                        and manage fertilizer distribution efficiently.
+                    </p>
+                    <a href="/login" class="feature-btn">Company Portal &rarr;</a>
+                </div>
+            </div>
+
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
+                <div class="feature-image-wrapper">
+                    <img src="{% static 'images/login-bg.jpg' %}"
+                        alt="Admin Dashboard and Analytics">
+                </div>
+                <div class="feature-card-content">
+                    <h3>👨‍💼 For Admin</h3>
+                    <p>
+                        Approve fertilizer requests,
+                        monitor waste transactions,
+                        and generate system-wide reports.
+                    </p>
+                    <a href="/login" class="feature-btn">Admin Login &rarr;</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- About Us Section -->
+    <div id="about" class="about" data-aos="fade-up" data-aos-duration="1000">
+        <h2>About Us</h2>
+        <div class="about-card">
+            <div class="about-text">
+                <h3>Agrocycle</h3>
+                <div class="subtitle">Sustainable Agriculture Platform</div>
+                <p>Agrocycle is an innovative agricultural platform dedicated to empowering farmers and streamlining
+                    farm waste management. By bridging the gap between farmers, fertilizer companies, and
+                    administrators, we strive to cultivate a greener, more sustainable ecosystem. Our goal is to provide
+                    natural fertilizers at discounted rates while efficiently converting farm waste into valuable
+                    resources, ensuring a profitable and eco-friendly future for agriculture.</p>
+
+                <h4 style="color: #14532d; font-size: 20px; margin-top: 10px;">Contact Omkar Jadhav</h4>
+                <div class="social-links">
+                    <div class="social-item">
+                        📧 <strong>Email:</strong>
+                        <a href="mailto:oj93655@gmail.com">oj93655@gmail.com</a>
+                    </div>
+                    <div class="social-item">
+                        💼 <strong>LinkedIn:</strong>
+                        <a href="https://linkedin.com/in/omkar-jadhav" target="_blank">Omkar Jadhav</a>
+                    </div>
+                    <div class="social-item">
+                        📸 <strong>Instagram:</strong>
+                        <a href="https://instagram.com/omkar_jadhav_patil______"
+                            target="_blank">@omkar_jadhav_patil______</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-image" data-aos="fade-left" data-aos-delay="300" data-aos-duration="1200">
+                <img src="{% static 'images/image1.jpg' %}"
+                    alt="Sustainable Farming with AgroCycle">
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    {% if reviews %}
+    <div class="reviews-section" style="padding: 60px 40px; background: white; text-align: center;">
+        <h2 style="color: #0f3d1e; margin-bottom: 40px; font-size: 32px;">What Our Farmers Say</h2>
+        <div
+            style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;">
+            {% for review in reviews %}
+            <div
+                style="background: #f3eee4; padding: 25px; border-radius: 12px; width: 320px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column;">
+                <div style="color: #f59e0b; font-size: 22px; margin-bottom: 12px;">
+                    {% for i in review.filled %}★{% endfor %}{% for i in review.empty %}<span
+                        style="color: #ccc;">★</span>{% endfor %}
+                </div>
+                <p
+                    style="color: #444; font-size: 16px; font-style: italic; margin-bottom: 20px; line-height: 1.5; flex-grow: 1;">
+                    "{{ review.review_text }}"</p>
+                <h4 style="color: #14532d; font-size: 16px;">&mdash; {{ review.farmer_name }}</h4>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Call To Action -->
+    <div class="cta" data-aos="zoom-in" data-aos-duration="800">
+        <h2>Start Managing Agriculture Smarter Today</h2>
+        <a href="/login">Get Started</a>
+    </div>
+
+    <!-- Custom Footer -->
+    <div class="custom-footer">
+        <div class="custom-footer-content">
+            <div class="footer-col" style="flex: 0.8">
+                <h3>Quick Links</h3>
+                <div class="footer-links-grid">
+                    <ul class="footer-links-list">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#about">About AgroCycle</a></li>
+                        <li><a href="/login">Farmer Portal</a></li>
+                        <li><a href="/login">Company Portal</a></li>
+                    </ul>
+                    <ul class="footer-links-list">
+                        <li><a href="/login">Admin Login</a></li>
+                        <li><a href="/register">Register Now</a></li>
+                        <li><a href="#">Support Center</a></li>
+                        <li><a href="#">Updates <span class="rss-badge">Hot</span></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-col" style="flex: 1.5">
+                <h3>Platform Capabilities</h3>
+                <div class="footer-links-grid">
+                    <ul class="footer-links-list">
+                        <li><a href="#">Natural Fertilizer Access</a></li>
+                        <li><a href="#">Farm Waste Monetization</a></li>
+                        <li><a href="#">Digital Harvest Contracts</a></li>
+                        <li><a href="#">Direct Trade Network</a></li>
+                        <li><a href="#">Sustainable Yield Solutions</a></li>
+                    </ul>
+                    <ul class="footer-links-list" style="margin-left: 10px;">
+                        <li><a href="#">Face Scanning Integrity</a></li>
+                        <li><a href="#">AI Chatbot Assistant</a></li>
+                        <li><a href="#">Multi-lingual Support</a></li>
+                        <li><a href="#">Advanced Reporting</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-col" style="flex: 1">
+                <h3>Select Language</h3>
+                <div class="lang-selector-group">
+                    <div
+                        style="font-size: 16px; display: flex; gap: 4px; line-height: 1; border: 1px solid rgba(255,255,255,0.3); padding: 2px;">
+                        <span>🇬🇧</span>
+                        <span>🇫🇷</span>
+                        <span>🇩🇪</span>
+                        <span>🇮🇳</span>
+                    </div>
+                    <select class="lang-dropdown">
+                        <option>Select Language</option>
+                    </select>
+                </div>
+                <div class="visitor-count">
+                    Visitor No. :
+                    <div class="counter-digits">
+                        <span>6</span>
+                        <span>2</span>
+                        <span>0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div>
+                All Rights Reserved. <strong>AgroCycle Platform</strong><br>
+                Developed for Sustainable Agriculture Ecosystems
+            </div>
+            <div class="footer-bottom-logos">
+                <div
+                    style="background: white; color: #14532d; font-weight: bold; padding: 4px 8px; border-radius: 20px; font-size: 12px; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                    <span
+                        style="background: #2b7a3b; color: white; border-radius: 50%; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 2px;">✔</span>
+                    ECO-CERTIFIED
+                </div>
+                <div
+                    style="background: white; padding: 4px 8px; border-radius: 2px; display: flex; flex-direction: column; line-height: 1; padding-bottom: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                    <span
+                        style="color: #2b7a3b; font-size: 9px; font-weight: bold; text-align: center; margin-bottom: 2px;">Secured
+                        By</span>
+                    <span
+                        style="color: #14532d; font-weight: bold; font-size: 14px; display: flex; align-items: center;"><span
+                            style="color: #f59e0b; font-size: 16px; margin-right: 2px; font-style: italic;">A</span>AgroSecurity</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Buttons -->
+    <a href="https://wa.me/919699413029?text=Hello%20sir" class="floating-whatsapp" target="_blank">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+            <path
+                d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.004-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232" />
+        </svg>
+        WhatsApp Us
+    </a>
+
+    <a href="#" class="scroll-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">
+        <i
+            style="border: solid white; border-width: 0 2px 2px 0; display: inline-block; padding: 4px; transform: rotate(-135deg); margin-top: 5px;"></i>
+    </a>
+
+    <a href="#" class="side-requirement-btn">
+        Contact For Fertilizer
+    </a>
+
+
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript"
+        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <!-- AOS Animation Library Initialization -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: true,
+            offset: 100
+        });
+    </script>
+</body>
+
+</html>
