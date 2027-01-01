@@ -62,81 +62,6 @@
     }
     .status-accepted { color: #155724; background: #d4edda; }
     .status-pending { color: #856404; background: #fff3cd; }
-
-    .farmer-panel {
-        margin-top: 35px;
-        background: rgba(255,255,255,0.96);
-        backdrop-filter: blur(15px);
-        border-radius: 20px;
-        padding: 25px 30px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    }
-
-    .farmer-panel-deals {
-        border: 1px solid rgba(22,163,74,0.3);
-    }
-
-    .farmer-table-scroll {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    @media (max-width: 768px) {
-        body {
-            background-attachment: scroll !important;
-        }
-        .dashboard-box {
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-        }
-        .box {
-            padding: 18px 14px;
-            border-radius: 14px;
-        }
-        .box h3 {
-            font-size: 15px;
-        }
-        .points-value {
-            font-size: 26px !important;
-        }
-        .farmer-panel {
-            margin-top: 22px;
-            padding: 18px 14px;
-            border-radius: 14px;
-        }
-        .farmer-panel h3 {
-            font-size: 17px !important;
-            flex-wrap: wrap;
-        }
-        .content-sections {
-            flex-direction: column;
-            margin-top: 22px !important;
-            gap: 14px !important;
-        }
-        .section-card {
-            min-width: 0 !important;
-            width: 100%;
-            padding: 18px 14px !important;
-            border-radius: 14px !important;
-        }
-        .farmer-table-scroll table {
-            min-width: 560px;
-        }
-        .section-card table {
-            min-width: 0;
-            font-size: 13px;
-        }
-        .section-card th,
-        .section-card td {
-            padding: 8px 6px !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .dashboard-box {
-            grid-template-columns: 1fr;
-        }
-    }
 </style>
 
 <h2 style="color:white; margin-bottom: 25px; text-shadow: 2px 2px 8px rgba(0,0,0,0.5); font-weight: 700; font-family: 'Poppins', sans-serif;">Farmer Dashboard</h2>
@@ -188,7 +113,7 @@
 </div>
 
 <!-- Completed Waste Deals & PlayPoints Earned Banner -->
-<div class="farmer-panel farmer-panel-deals">
+<div style="margin-top: 35px; background: rgba(255,255,255,0.96); backdrop-filter: blur(15px); border-radius: 20px; padding: 25px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid rgba(22,163,74,0.3);">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; border-bottom: 2px solid #f0fdf4; padding-bottom: 12px;">
         <div>
             <h3 style="color: #14532d; margin: 0; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
@@ -201,7 +126,7 @@
     </div>
 
     {% if completed_deals %}
-        <div class="farmer-table-scroll">
+        <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse;">
                 <thead>
                     <tr style="text-align: left; background: #f0fdf4; border-bottom: 2px solid #bbf7d0;">
@@ -244,7 +169,7 @@
 </div>
 
 <!-- Featured Organic Fertilizer Packages Section -->
-<div class="farmer-panel">
+<div style="margin-top: 35px; background: rgba(255,255,255,0.96); backdrop-filter: blur(15px); border-radius: 20px; padding: 25px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
         <div>
             <h3 style="color: #14532d; margin: 0; font-size: 20px; font-weight: 700;">🛍️ Organic Fertilizer Packages (Buy with PlayPoints)</h3>
@@ -254,7 +179,7 @@
     </div>
 
     {% if featured_packages %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
             {% for pkg in featured_packages %}
             <div style="background: #fafaf9; border-radius: 16px; padding: 20px; border: 1px solid #e7e5e4; display: flex; flex-direction: column; justify-content: space-between; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
                 <div>
@@ -283,9 +208,9 @@
 
 <!-- Recent Package Orders -->
 {% if recent_package_orders %}
-<div class="farmer-panel">
+<div style="margin-top: 35px; background: rgba(255,255,255,0.96); backdrop-filter: blur(15px); border-radius: 20px; padding: 25px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);">
     <h3 style="color: #14532d; margin: 0 0 15px 0; font-size: 20px; font-weight: 700;">📦 My Fertilizer Package Orders</h3>
-    <div class="farmer-table-scroll">
+    <div style="overflow-x: auto;">
         <table style="width: 100%; border-collapse: collapse;">
             <thead>
                 <tr style="text-align: left; background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">

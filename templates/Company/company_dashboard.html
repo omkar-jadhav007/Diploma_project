@@ -174,76 +174,11 @@
             transform: translateY(0);
         }
     }
-
-    .company-actions {
-        display: flex;
-        gap: 12px;
-        margin-bottom: 25px;
-        flex-wrap: wrap;
-    }
-
-    @media (max-width: 768px) {
-        body {
-            background-attachment: scroll !important;
-        }
-        .dashboard-title {
-            font-size: 24px;
-            margin-bottom: 18px;
-        }
-        .company-actions {
-            gap: 8px;
-            margin-bottom: 18px;
-        }
-        .company-actions a {
-            flex: 1 1 100%;
-            justify-content: center;
-            padding: 11px 16px !important;
-            font-size: 14px;
-        }
-        .cards {
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-        .card {
-            padding: 18px 14px;
-            border-radius: 14px;
-        }
-        .card h2 {
-            font-size: 26px !important;
-        }
-        .section-header {
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 24px 0 12px !important;
-        }
-        .section-title {
-            font-size: 18px;
-        }
-        .table-wrapper {
-            padding: 12px;
-            border-radius: 14px;
-            -webkit-overflow-scrolling: touch;
-        }
-        th, td {
-            padding: 10px 8px;
-            font-size: 13px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .cards {
-            grid-template-columns: 1fr !important;
-        }
-        .dashboard-title {
-            font-size: 21px;
-        }
-    }
 </style>
 
 <h2 class="dashboard-title" style="color:rgb(6, 6, 6); ">Company Dashboard</h2>
 
-<div class="company-actions">
+<div style="display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap;">
     <a href="{% url 'manage_fertilizers' %}" style="
         display: inline-flex; align-items: center; gap: 8px;
         background: #14532d; color: #fff;

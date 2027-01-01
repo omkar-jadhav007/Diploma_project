@@ -33,8 +33,6 @@
         border-radius: 18px;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
         animation: fadeInUp 0.6s ease backwards;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
     }
 
     table {
@@ -90,27 +88,6 @@
         to {
             opacity: 1;
             transform: translateY(0);
-        }
-    }
-
-    @media (max-width: 768px) {
-        body {
-            background-attachment: scroll !important;
-        }
-        .page-title {
-            font-size: 22px;
-            margin-bottom: 16px;
-        }
-        .table-wrapper {
-            padding: 12px;
-            border-radius: 14px;
-        }
-        table {
-            min-width: 560px;
-        }
-        th, td {
-            padding: 10px 8px;
-            font-size: 13px;
         }
     }
 </style>

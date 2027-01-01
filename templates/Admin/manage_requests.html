@@ -35,8 +35,6 @@ body::before {
     box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     animation: fadeInUp 0.8s ease backwards 0.2s;
     font-family: 'Poppins', sans-serif;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -145,27 +143,6 @@ tr:hover td {
     display: flex;
     gap: 8px;
     align-items: center;
-}
-
-@media (max-width: 768px) {
-    body {
-        background-attachment: scroll !important;
-    }
-    .page-title {
-        font-size: 22px;
-        margin-bottom: 16px;
-    }
-    .table-wrapper {
-        padding: 14px 10px;
-        border-radius: 14px;
-    }
-    table {
-        min-width: 680px;
-    }
-    th, td {
-        padding: 10px 8px;
-        font-size: 12.5px;
-    }
 }
 </style>
 

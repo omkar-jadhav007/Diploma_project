@@ -167,26 +167,6 @@
         from { opacity: 0; transform: translateY(15px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    .orders-panel {
-        background: rgba(255,255,255,0.96);
-        backdrop-filter: blur(15px);
-        border-radius: 20px;
-        padding: 25px 30px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    }
-    @media (max-width: 768px) {
-        body { background-attachment: scroll !important; }
-        .store-hero { padding: 20px 16px; border-radius: 14px; margin-bottom: 20px; }
-        .store-hero h1 { font-size: 21px !important; }
-        .points-pill { width: 100%; text-align: left; padding: 14px 16px; box-sizing: border-box; }
-        .points-pill h2 { font-size: 26px; }
-        .packages-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 26px; }
-        .pkg-body { padding: 16px; }
-        .modal-box { width: 94%; padding: 20px 16px; max-height: 90vh; overflow-y: auto; }
-        .orders-panel { padding: 18px 14px; border-radius: 14px; }
-        .orders-panel table { min-width: 700px; }
-        .orders-panel th, .orders-panel td { padding: 10px 8px; font-size: 12.5px; }
-    }
 </style>
 
 <!-- Store Hero Header -->
@@ -311,7 +291,7 @@
 </div>
 
 <!-- Past Orders Section -->
-<div class="orders-panel">
+<div style="background: rgba(255,255,255,0.96); backdrop-filter: blur(15px); border-radius: 20px; padding: 25px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);">
     <h3 style="color: #14532d; font-size: 20px; font-weight: 700; margin-bottom: 15px;">📜 My Organic Fertilizer Orders History</h3>
     {% if my_orders %}
     <div style="overflow-x: auto;">
