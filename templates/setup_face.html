@@ -1,35 +1,29 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup Admin Face - Agrocycle</title>
     <style>
         * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
         body { 
             background-color: #f3eee4; 
             margin: 0; 
-            padding: 16px;
             display: flex; 
             flex-direction: column; 
             align-items: center; 
             justify-content: center; 
-            min-height: 100vh;
+            height: 100vh;
         }
         .container {
             background: white;
-            padding: 24px;
+            padding: 30px;
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             text-align: center;
-            width: 100%;
-            max-width: 460px;
         }
         h2 { color: #14532d; margin-top: 0; }
         video {
-            width: 100%;
-            max-width: 400px;
-            aspect-ratio: 4 / 3;
+            width: 400px;
+            height: 300px;
             border-radius: 8px;
             background: #000;
             object-fit: cover;
@@ -40,7 +34,7 @@
             width: 100%;
             padding: 10px;
             border-radius: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 15px;
             font-size: 16px;
         }
         button {
@@ -51,12 +45,8 @@
             font-weight: bold;
         }
         button:hover { background-color: #0f3d1e; }
-        .btn-mobile {
-            background-color: #16a34a;
-        }
-        .btn-mobile:hover { background-color: #15803d; }
-        .footer-link { display: inline-block; margin-top: 10px; text-decoration: none; color: #14532d; font-weight: bold; }
-        #message { font-weight: bold; margin-bottom: 15px; font-size: 14px; }
+        .footer-link { margin-top: 20px; text-decoration: none; color: #14532d; font-weight: bold; }
+        #message { font-weight: bold; margin-bottom: 15px; }
         canvas { display: none; }
     </style>
 </head>
@@ -73,9 +63,7 @@
     
     <select id="cameraSelect" style="display:none;"></select>
     
-    <input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none;">
     <button id="btnCapture">Capture & Save Face</button>
-    <button id="btnMobileCapture" type="button" class="btn-mobile">📷 Use Mobile Camera</button>
     <br>
     <a href="/login" class="footer-link">← Back to Login</a>
 </div>
@@ -85,18 +73,61 @@
     const canvas = document.getElementById('canvas');
     const cameraSelect = document.getElementById('cameraSelect');
     const btnCapture = document.getElementById('btnCapture');
-    const btnMobileCapture = document.getElementById('btnMobileCapture');
-    const selfieInput = document.getElementById('selfieInput');
     const message = document.getElementById('message');
     
     let stream = null;
 
-    async function saveDataUrl(dataUrl) {
-        btnCapture.disabled = true;
-        btnMobileCapture.disabled = true;
-        message.innerText = "Saving...";
-        message.style.color = "#14532d";
+    async function startCamera(deviceId = null) {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+        
+        const constraints = {
+            video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user", width: { ideal: 1280 } }
+        };
+        
+        try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = stream;
+            
+            if (cameraSelect.options.length === 0) {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                if (videoInputs.length > 0) {
+                    cameraSelect.innerHTML = '<option value="">-- Change Camera --</option>';
+                    videoInputs.forEach((device, i) => {
+                        const opt = document.createElement('option');
+                        opt.value = device.deviceId;
+                        opt.text = device.label || `Camera ${i+1}`;
+                        cameraSelect.appendChild(opt);
+                    });
+                    cameraSelect.style.display = 'block';
+                }
+            }
+        } catch (err) {
+            message.innerText = "Camera access denied.";
+            message.style.color = "red";
+        }
+    }
 
+    cameraSelect.addEventListener('change', (e) => {
+        if (e.target.value) startCamera(e.target.value);
+    });
+
+    btnCapture.addEventListener('click', async () => {
+        if (!stream) return;
+        
+        btnCapture.innerText = "Saving...";
+        btnCapture.disabled = true;
+        
+        const context = canvas.getContext('2d');
+        // Mirror the image to match what the user sees
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        
         try {
             const res = await fetch('/api/save_admin_image', {
                 method: 'POST',
@@ -109,137 +140,18 @@
                 message.innerText = "Face saved successfully! You can now log in.";
                 message.style.color = "green";
                 btnCapture.innerText = "Take Another Photo";
+                btnCapture.disabled = false;
             } else {
                 message.innerText = "Error: " + result.message;
                 message.style.color = "red";
                 btnCapture.innerText = "Capture & Save Face";
+                btnCapture.disabled = false;
             }
-        } catch (err) {
+        } catch(err) {
             message.innerText = "Network Error.";
             message.style.color = "red";
             btnCapture.innerText = "Capture & Save Face";
-        } finally {
             btnCapture.disabled = false;
-            btnMobileCapture.disabled = false;
-        }
-    }
-
-    async function startCamera(deviceId = null) {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            stream = null;
-        }
-
-        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            message.innerText = "Live camera requires HTTPS (or localhost). Tap 'Use Mobile Camera' below.";
-            message.style.color = "#b45309";
-            return;
-        }
-        
-        const constraintList = deviceId
-            ? [{ video: { deviceId: { exact: deviceId } }, audio: false }]
-            : [
-                { video: { facingMode: { ideal: "user" }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-                { video: { facingMode: "user" }, audio: false },
-                { video: true, audio: false }
-            ];
-
-        for (const constraints of constraintList) {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia(constraints);
-                break;
-            } catch (err) {
-                if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-                    break;
-                }
-            }
-        }
-
-        if (!stream) {
-            message.innerText = "Camera access denied or unavailable. Tap 'Use Mobile Camera' below.";
-            message.style.color = "red";
-            return;
-        }
-
-        video.srcObject = stream;
-        video.setAttribute('playsinline', '');
-        video.muted = true;
-        try { await video.play(); } catch (e) {}
-
-        try {
-            const devices = await navigator.mediaDevices.enumerateDevices();
-            const videoInputs = devices.filter(d => d.kind === 'videoinput');
-            if (videoInputs.length > 1) {
-                cameraSelect.innerHTML = '<option value="">-- Change Camera --</option>';
-                videoInputs.forEach((device, i) => {
-                    const opt = document.createElement('option');
-                    opt.value = device.deviceId;
-                    opt.text = device.label || `Camera ${i + 1}`;
-                    if (device.deviceId === deviceId) opt.selected = true;
-                    cameraSelect.appendChild(opt);
-                });
-                cameraSelect.style.display = 'block';
-            }
-        } catch (e) {}
-    }
-
-    cameraSelect.addEventListener('change', (e) => {
-        if (e.target.value) startCamera(e.target.value);
-    });
-
-    btnCapture.addEventListener('click', async () => {
-        if (!stream || !video.videoWidth) {
-            message.innerText = "Camera not ready. Tap 'Use Mobile Camera' below.";
-            message.style.color = "red";
-            return;
-        }
-
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const context = canvas.getContext('2d');
-        context.setTransform(1, 0, 0, 1, 0, 0);
-        // Mirror the image to match what the user sees
-        context.translate(canvas.width, 0);
-        context.scale(-1, 1);
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-        await saveDataUrl(dataUrl);
-    });
-
-    btnMobileCapture.addEventListener('click', () => {
-        selfieInput.value = '';
-        selfieInput.click();
-    });
-
-    selfieInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-
-        const objectUrl = URL.createObjectURL(file);
-        try {
-            const img = new Image();
-            await new Promise((resolve, reject) => {
-                img.onload = resolve;
-                img.onerror = reject;
-                img.src = objectUrl;
-            });
-
-            const maxDim = 640;
-            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-            const context = canvas.getContext('2d');
-            context.setTransform(1, 0, 0, 1, 0, 0);
-            context.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-            await saveDataUrl(dataUrl);
-        } catch (err) {
-            message.innerText = "Could not process the selected photo.";
-            message.style.color = "red";
-        } finally {
-            URL.revokeObjectURL(objectUrl);
         }
     });
 

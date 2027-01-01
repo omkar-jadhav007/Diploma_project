@@ -374,35 +374,31 @@
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.88);
+            background: rgba(0,0,0,0.85);
             z-index: 9999;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 20px;
-            overflow-y: auto;
             color: white;
             font-family: inherit;
         }
 
         .face-scan-overlay h2 {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             color: #fff;
             text-shadow: 0 0 10px rgba(255,255,255,0.5);
-            font-size: clamp(22px, 5vw, 28px);
-            text-align: center;
+            font-size: 28px;
         }
 
         .scanner-box {
             position: relative;
-            width: min(300px, 78vw);
-            height: min(300px, 78vw);
+            width: 320px;
+            height: 320px;
             border: 4px solid #14532d;
             border-radius: 50%;
             overflow: hidden;
             box-shadow: 0 0 30px rgba(20, 83, 45, 0.8), inset 0 0 20px rgba(20,83,45,0.5);
             background: #111;
-            flex-shrink: 0;
         }
 
         #webcam {
@@ -430,60 +426,12 @@
         }
 
         .scan-text {
-            margin-top: 20px;
-            font-size: clamp(1rem, 3.5vw, 1.25rem);
+            margin-top: 25px;
+            font-size: 1.3rem;
             font-weight: 600;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
             text-align: center;
             transition: color 0.3s ease;
-            max-width: 380px;
-        }
-
-        .scan-hint {
-            margin-top: 8px;
-            font-size: 0.85rem;
-            color: #cbd5e1;
-            text-align: center;
-            max-width: 360px;
-            line-height: 1.4;
-            display: none;
-        }
-
-        .scan-actions {
-            margin-top: 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .btn-selfie {
-            background: #16a34a;
-            color: #fff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-selfie:hover {
-            background: #15803d;
-        }
-
-        .btn-cancel-scan {
-            background: transparent;
-            color: #fff;
-            border: 1px solid #fff;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .btn-cancel-scan:hover {
-            background: rgba(255,255,255,0.12);
         }
 
         @keyframes fadeIn {
@@ -553,14 +501,9 @@
         <video id="webcam" autoplay playsinline muted></video>
         <div class="scan-line" id="scanLine" style="display:none;"></div>
     </div>
-    <select id="cameraSelect" style="display:none; margin-top:15px; padding:8px; border-radius:6px; color:#333; width:min(300px, 85vw); text-align:center; font-size:14px;"></select>
+    <select id="cameraSelect" style="display:none; margin-top:15px; padding:8px; border-radius:6px; color:#333; width:300px; text-align:center; font-size:14px;"></select>
     <div class="scan-text" id="scanText">Initializing Camera...</div>
-    <div class="scan-hint" id="scanHint"></div>
-    <input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none;">
-    <div class="scan-actions">
-        <button type="button" id="btnSelfieCapture" class="btn-selfie">📷 Use Mobile Camera</button>
-        <button type="button" id="btnCancelScan" class="btn-cancel-scan">Cancel Login</button>
-    </div>
+    <button type="button" id="btnCancelScan" style="margin-top:14px; background:transparent; color:#fff; border:1px solid #fff; padding:8px 18px; border-radius:8px; cursor:pointer;">Cancel Login</button>
 </div>
 
 <div class="login-page-wrapper">
@@ -691,112 +634,53 @@
         const webcam = document.getElementById('webcam');
         const scanLine = document.getElementById('scanLine');
         const scanText = document.getElementById('scanText');
-        const scanHint = document.getElementById('scanHint');
         const cameraSelect = document.getElementById('cameraSelect');
-        const selfieInput = document.getElementById('selfieInput');
-        const btnSelfieCapture = document.getElementById('btnSelfieCapture');
         const btnCancelScan = document.getElementById('btnCancelScan');
 
         let isModelsLoaded = false;
-        let adminDescriptors = null;
+        let adminDescriptors = [];
         let detectionInterval = null;
-        let isDetecting = false;
         let stream = null;
-        let scanSessionId = 0;
 
         const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
-        const DETECTOR_OPTIONS = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 });
-
-        function showHint(text) {
-            if (!text) {
-                scanHint.style.display = 'none';
-                scanHint.innerText = '';
-            } else {
-                scanHint.innerText = text;
-                scanHint.style.display = 'block';
-            }
-        }
-
-        function waitForFaceApi(timeoutMs = 10000) {
-            return new Promise((resolve) => {
-                if (typeof faceapi !== 'undefined') return resolve(true);
-                const start = Date.now();
-                const timer = setInterval(() => {
-                    if (typeof faceapi !== 'undefined') {
-                        clearInterval(timer);
-                        resolve(true);
-                    } else if (Date.now() - start > timeoutMs) {
-                        clearInterval(timer);
-                        resolve(false);
-                    }
-                }, 150);
-            });
-        }
 
         async function loadModels() {
-            if (isModelsLoaded) return true;
+            if (isModelsLoaded) return;
             scanText.innerText = 'Loading AI Face Models...';
-            scanText.style.color = '#fff';
-            const ready = await waitForFaceApi();
-            if (!ready) {
-                scanText.innerText = 'Face scanner library failed to load.';
-                scanText.style.color = '#ff4444';
-                showHint('Check your internet connection and reload the page.');
-                return false;
-            }
             try {
                 await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
                 await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
                 await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
                 isModelsLoaded = true;
-                return true;
             } catch (err) {
                 console.error("Failed to load models:", err);
                 scanText.innerText = 'Network error loading AI models.';
                 scanText.style.color = '#ff4444';
-                return false;
             }
         }
 
-        function imageToCanvas(img, maxDim = 640) {
-            const w = img.naturalWidth || img.width;
-            const h = img.naturalHeight || img.height;
-            const scale = Math.min(1, maxDim / Math.max(w, h));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(w * scale));
-            canvas.height = Math.max(1, Math.round(h * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            return canvas;
-        }
-
         async function loadAdminFaces() {
-            if (adminDescriptors && adminDescriptors.length > 0) return adminDescriptors;
             try {
                 const res = await fetch('/api/admin_faces');
                 const data = await res.json();
                 if (data.status === 'success' && data.faces && data.faces.length > 0) {
-                    scanText.innerText = 'Loading approved admin faces...';
-                    const descriptors = [];
-                    const useTiny = DETECTOR_OPTIONS();
+                    scanText.innerText = 'Compiling admin faces from folder...';
+                    let descriptors = [];
+                    const useTiny = new faceapi.TinyFaceDetectorOptions();
                     for (let imgUrl of data.faces) {
                         try {
                             const img = await faceapi.fetchImage(imgUrl);
-                            const canvas = imageToCanvas(img, 640);
-                            const detection = await faceapi.detectSingleFace(canvas, useTiny).withFaceLandmarks().withFaceDescriptor();
+                            const detection = await faceapi.detectSingleFace(img, useTiny).withFaceLandmarks().withFaceDescriptor();
                             if (detection) {
                                 descriptors.push(detection.descriptor);
                             }
-                        } catch (e) {
+                        } catch(e) {
                             console.error("Error processing " + imgUrl, e);
                         }
                     }
-                    adminDescriptors = descriptors;
                     return descriptors;
                 }
-            } catch (e) {
-                console.error(e);
-            }
+            } catch(e) { console.error(e); }
             return [];
         }
 
@@ -805,339 +689,123 @@
                 stream.getTracks().forEach(track => track.stop());
                 stream = null;
             }
-            webcam.srcObject = null;
-            if (detectionInterval) {
-                clearInterval(detectionInterval);
-                detectionInterval = null;
-            }
-            isDetecting = false;
-        }
-
-        function waitForVideoReady(video, timeoutMs = 6000) {
-            return new Promise((resolve) => {
-                if (video.readyState >= 2 && video.videoWidth > 0) return resolve(true);
-                let done = false;
-                const finish = (ok) => {
-                    if (done) return;
-                    done = true;
-                    clearTimeout(timer);
-                    video.removeEventListener('loadedmetadata', onReady);
-                    video.removeEventListener('loadeddata', onReady);
-                    resolve(ok);
-                };
-                const onReady = () => {
-                    if (video.videoWidth > 0) finish(true);
-                };
-                const timer = setTimeout(() => finish(video.videoWidth > 0), timeoutMs);
-                video.addEventListener('loadedmetadata', onReady);
-                video.addEventListener('loadeddata', onReady);
-            });
-        }
-
-        function handleVerificationSuccess() {
-            stopCamera();
-            scanText.innerText = 'Face Verified Successfully! Welcome Admin.';
-            scanText.style.color = '#00ff00';
-            showHint('');
-            scanLine.style.display = 'none';
-            cameraSelect.style.display = 'none';
-            btnSelfieCapture.style.display = 'none';
-            setTimeout(() => {
-                loginForm.submit();
-            }, 1200);
-        }
-
-        function isDescriptorAuthorized(descriptor) {
-            if (!adminDescriptors || adminDescriptors.length === 0) return false;
-            for (let desc of adminDescriptors) {
-                if (faceapi.euclideanDistance(desc, descriptor) < 0.5) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        async function startLiveScan(sessionId) {
-            if (sessionId !== scanSessionId) return;
             if (detectionInterval) clearInterval(detectionInterval);
-
-            const descriptors = await loadAdminFaces();
-            if (sessionId !== scanSessionId) return;
-
-            if (descriptors.length === 0) {
-                scanText.innerText = 'No admin faces found in static/admin_faces/';
-                scanText.style.color = '#ff4444';
-                scanLine.style.display = 'none';
-                return;
-            }
-
-            scanText.innerText = `Scanning Face... against ${descriptors.length} approved face(s)`;
-            scanText.style.color = '#fff';
-            showHint('');
-            scanLine.style.display = 'block';
-
-            const useTiny = DETECTOR_OPTIONS();
-            let scanAttempts = 0;
-
-            detectionInterval = setInterval(async () => {
-                if (sessionId !== scanSessionId) {
-                    clearInterval(detectionInterval);
-                    return;
-                }
-                if (isDetecting || webcam.readyState < 2 || webcam.videoWidth === 0) return;
-
-                isDetecting = true;
-                scanAttempts++;
-                try {
-                    const detection = await faceapi.detectSingleFace(webcam, useTiny).withFaceLandmarks().withFaceDescriptor();
-                    if (sessionId !== scanSessionId) return;
-
-                    if (detection) {
-                        if (isDescriptorAuthorized(detection.descriptor)) {
-                            clearInterval(detectionInterval);
-                            detectionInterval = null;
-                            handleVerificationSuccess();
-                            return;
-                        } else if (scanAttempts % 2 === 0) {
-                            scanText.innerText = 'Unauthorized Face Detected!';
-                            scanText.style.color = '#ff4444';
-                        }
-                    } else {
-                        scanText.innerText = 'Align your face to scanner...';
-                        scanText.style.color = '#fff';
-                    }
-
-                    if (scanAttempts > 60) {
-                        clearInterval(detectionInterval);
-                        detectionInterval = null;
-                        scanText.innerText = 'Scan Timed Out! Try again or use mobile camera.';
-                        scanText.style.color = '#fbbf24';
-                        scanLine.style.display = 'none';
-                    }
-                } catch (err) {
-                    console.error('Face detection error:', err);
-                } finally {
-                    isDetecting = false;
-                }
-            }, 500);
-        }
-
-        function explainCameraError(err) {
-            const name = (err && err.name) || '';
-            if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-                return {
-                    title: 'Camera permission denied.',
-                    hint: 'Allow camera access in your browser site settings, or tap "Use Mobile Camera" below to take a selfie.'
-                };
-            }
-            if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-                return {
-                    title: 'No camera found on this device.',
-                    hint: 'Tap "Use Mobile Camera" below to upload or capture a selfie.'
-                };
-            }
-            if (name === 'NotReadableError' || name === 'TrackStartError') {
-                return {
-                    title: 'Camera is currently in use by another app.',
-                    hint: 'Close other apps using the camera, or tap "Use Mobile Camera" below.'
-                };
-            }
-            return {
-                title: 'Live camera is unavailable.',
-                hint: 'Tap "Use Mobile Camera" below to capture a selfie for verification.'
-            };
-        }
-
-        async function startCamera(deviceId = null) {
-            stopCamera();
-            if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                scanText.innerText = 'Live camera blocked on insecure connection (HTTP).';
-                scanText.style.color = '#fbbf24';
-                showHint('Open this site over HTTPS (or localhost) for live scan, or tap "Use Mobile Camera" below to take a selfie.');
-                scanLine.style.display = 'none';
-                return false;
-            }
-
-            const constraintList = deviceId
-                ? [{ video: { deviceId: { exact: deviceId } }, audio: false }]
-                : [
-                    { video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-                    { video: { facingMode: 'user' }, audio: false },
-                    { video: true, audio: false }
-                ];
-
-            let lastError = null;
-            for (const constraints of constraintList) {
-                try {
-                    stream = await navigator.mediaDevices.getUserMedia(constraints);
-                    break;
-                } catch (err) {
-                    lastError = err;
-                    if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-                        break;
-                    }
-                }
-            }
-
-            if (!stream) {
-                console.error('Camera error:', lastError);
-                const msg = explainCameraError(lastError);
-                scanText.innerText = msg.title;
-                scanText.style.color = '#ff4444';
-                showHint(msg.hint);
-                scanLine.style.display = 'none';
-                return false;
-            }
-
-            try {
-                webcam.srcObject = stream;
-                webcam.setAttribute('playsinline', '');
-                webcam.muted = true;
-                await webcam.play();
-            } catch (playErr) {
-                console.warn('Video play warning:', playErr);
-            }
-
-            try {
-                const devices = await navigator.mediaDevices.enumerateDevices();
-                const videoInputs = devices.filter(d => d.kind === 'videoinput');
-                if (videoInputs.length > 1) {
-                    const currentVal = deviceId || '';
-                    cameraSelect.innerHTML = '<option value="">-- Switch Camera --</option>';
-                    videoInputs.forEach((device, i) => {
-                        const opt = document.createElement('option');
-                        opt.value = device.deviceId;
-                        opt.text = device.label || `Camera ${i + 1}`;
-                        if (device.deviceId === currentVal) opt.selected = true;
-                        cameraSelect.appendChild(opt);
-                    });
-                    cameraSelect.style.display = 'block';
-                } else {
-                    cameraSelect.style.display = 'none';
-                }
-            } catch (e) {
-                console.warn('Could not list cameras:', e);
-            }
-
-            return await waitForVideoReady(webcam);
         }
 
         btnCancelScan.addEventListener('click', () => {
-            scanSessionId++;
             stopCamera();
-            showHint('');
             overlay.style.display = 'none';
         });
 
         cameraSelect.addEventListener('change', async (e) => {
             if (e.target.value) {
-                const mySession = ++scanSessionId;
-                showHint('');
-                scanLine.style.display = 'block';
-                scanText.innerText = 'Switching camera...';
-                scanText.style.color = '#fff';
-                const camOk = await startCamera(e.target.value);
-                if (camOk && isModelsLoaded && mySession === scanSessionId) {
-                    await startLiveScan(mySession);
-                }
+                await startCamera(e.target.value);
             }
         });
 
-        btnSelfieCapture.addEventListener('click', () => {
-            selfieInput.value = '';
-            selfieInput.click();
-        });
-
-        selfieInput.addEventListener('change', async (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-
-            const mySession = ++scanSessionId;
+        async function startCamera(deviceId = null) {
             stopCamera();
-            scanLine.style.display = 'none';
-            cameraSelect.style.display = 'none';
-            showHint('');
-            scanText.innerText = 'Verifying selfie photo...';
-            scanText.style.color = '#fff';
-
-            const modelsOk = await loadModels();
-            if (!modelsOk || mySession !== scanSessionId) return;
-
-            const descriptors = await loadAdminFaces();
-            if (mySession !== scanSessionId) return;
-            if (descriptors.length === 0) {
-                scanText.innerText = 'No admin faces found in static/admin_faces/';
-                scanText.style.color = '#ff4444';
-                return;
-            }
-
-            const objectUrl = URL.createObjectURL(file);
+            const constraints = {
+                video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+            };
+            
             try {
-                const img = new Image();
-                await new Promise((resolve, reject) => {
-                    img.onload = resolve;
-                    img.onerror = reject;
-                    img.src = objectUrl;
-                });
-
-                const canvas = imageToCanvas(img, 640);
-                const detection = await faceapi.detectSingleFace(canvas, DETECTOR_OPTIONS()).withFaceLandmarks().withFaceDescriptor();
-                if (mySession !== scanSessionId) return;
-
-                if (!detection) {
-                    scanText.innerText = 'No face detected in photo.';
-                    scanText.style.color = '#ff4444';
-                    showHint('Take a clear, well-lit front-facing selfie and try again.');
-                    return;
-                }
-
-                if (isDescriptorAuthorized(detection.descriptor)) {
-                    handleVerificationSuccess();
-                } else {
-                    scanText.innerText = 'Unauthorized Face Detected!';
-                    scanText.style.color = '#ff4444';
-                    showHint('Face did not match the approved admin face. Please try again.');
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                webcam.srcObject = stream;
+                
+                if (cameraSelect.options.length === 0) {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                    if (videoInputs.length > 0) {
+                        cameraSelect.innerHTML = '<option value="">-- Switch Camera --</option>';
+                        videoInputs.forEach((device, i) => {
+                            const opt = document.createElement('option');
+                            opt.value = device.deviceId;
+                            opt.text = device.label || `Camera ${i + 1}`;
+                            cameraSelect.appendChild(opt);
+                        });
+                        cameraSelect.style.display = 'block';
+                    }
                 }
             } catch (err) {
-                console.error('Selfie verification error:', err);
-                scanText.innerText = 'Could not read the photo. Please try again.';
+                console.error('Camera error:', err);
+                scanText.innerText = 'Camera access denied or unavailable.';
                 scanText.style.color = '#ff4444';
-            } finally {
-                URL.revokeObjectURL(objectUrl);
+                scanLine.style.display = 'none';
             }
-        });
+        }
 
         loginForm.addEventListener('submit', async (e) => {
             if (roleSelect.value === 'admin') {
                 e.preventDefault();
-                const mySession = ++scanSessionId;
                 overlay.style.display = 'flex';
                 scanLine.style.display = 'block';
-                btnSelfieCapture.style.display = 'inline-block';
-                cameraSelect.style.display = 'none';
-                showHint('');
-                scanText.innerText = 'Initializing Camera...';
-                scanText.style.color = '#fff';
 
-                // Start camera immediately inside submit gesture while models load in parallel
-                const cameraPromise = startCamera();
-                const modelsPromise = loadModels();
+                await loadModels();
+                if (!isModelsLoaded) return;
 
-                const [camOk, modelsOk] = await Promise.all([cameraPromise, modelsPromise]);
-                if (mySession !== scanSessionId) return;
+                webcam.onloadedmetadata = async () => {
+                    if (detectionInterval) clearInterval(detectionInterval);
+                    
+                    scanText.innerText = 'Loading approved admins...';
+                    adminDescriptors = await loadAdminFaces();
 
-                if (!modelsOk) {
-                    stopCamera();
-                    scanLine.style.display = 'none';
-                    return;
-                }
+                    if (adminDescriptors.length === 0) {
+                        scanText.innerText = 'No admin faces found in static/admin_faces/';
+                        scanLine.style.display = 'none';
+                    } else {
+                        scanText.innerText = `Scanning Face... against ${adminDescriptors.length} approved face(s)`;
+                        scanText.style.color = '#fff';
 
-                if (camOk) {
-                    await startLiveScan(mySession);
-                } else {
-                    // Preload admin faces so the mobile camera button verifies immediately
-                    await loadAdminFaces();
-                }
+                        const useTiny = new faceapi.TinyFaceDetectorOptions();
+                        let scanAttempts = 0;
+                        
+                        detectionInterval = setInterval(async () => {
+                            scanAttempts++;
+                            const detection = await faceapi.detectSingleFace(webcam, useTiny).withFaceLandmarks().withFaceDescriptor();
+                            
+                            if (detection) {
+                                let isVerified = false;
+                                for (let desc of adminDescriptors) {
+                                    const distance = faceapi.euclideanDistance(desc, detection.descriptor);
+                                    if (distance < 0.5) {
+                                        isVerified = true;
+                                        break;
+                                    }
+                                }
+                                
+                                if (isVerified) {
+                                    clearInterval(detectionInterval);
+                                    scanText.innerText = 'Face Verified Successfully! Welcome Admin.';
+                                    scanText.style.color = '#00ff00';
+                                    scanLine.style.display = 'none';
+                                    cameraSelect.style.display = 'none';
+                                    
+                                    setTimeout(() => {
+                                        stopCamera();
+                                        loginForm.submit();
+                                    }, 1500);
+                                } else {
+                                    if(scanAttempts % 2 === 0) {
+                                        scanText.innerText = 'Unauthorized Face Detected!';
+                                        scanText.style.color = '#ff4444';
+                                    }
+                                }
+                            } else {
+                                scanText.innerText = 'Align your face to scanner...';
+                                scanText.style.color = '#fff';
+                            }
+                            
+                            if (scanAttempts > 60) {
+                                clearInterval(detectionInterval);
+                                scanText.innerText = 'Scan Timed Out! Try logging in again.';
+                                scanLine.style.display = 'none';
+                            }
+                        }, 500);
+                    }
+                };
+
+                await startCamera();
             }
         });
     });
