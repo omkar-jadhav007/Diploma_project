@@ -158,6 +158,44 @@ tr:not(:last-child) {
             transform: translateY(0);
         }
     }
+
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll !important;
+    }
+    .page-title {
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+    .points-calculator,
+    .form-card {
+        padding: 18px 14px;
+        margin-bottom: 22px;
+        border-radius: 14px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .btn-submit {
+        width: 100%;
+    }
+    .table-title {
+        font-size: 18px;
+    }
+    table {
+        min-width: 520px;
+    }
+    th, td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+}
 </style>
 
 <h2 class="page-title">Request Natural Fertilizer</h2>
@@ -226,6 +264,7 @@ tr:not(:last-child) {
 
 <h3 class="table-title">Your Fertilizer Requests</h3>
 
+<div class="table-scroll">
 <table>
     <tr>
         <th>Crop</th>
@@ -258,6 +297,7 @@ tr:not(:last-child) {
     </tr>
     {% endfor %}
 </table>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

@@ -2,6 +2,8 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title|default:"AgroCycle" }}</title>
 
 
@@ -203,23 +205,180 @@
             transform: scale(1.1);
         }
 
-        /* ===== RESPONSIVE (small screens) ===== */
-        @media (max-width: 768px) {
-            body { flex-direction: column; }
+        /* ===== MOBILE MENU TOGGLE (hidden on desktop) ===== */
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-header h2 {
+            margin-bottom: 0;
+            font-size: 22px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .menu-toggle:hover {
+            background: #1e7f4f;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== RESPONSIVE (tablets & phones) ===== */
+        @media (max-width: 992px) {
             .sidebar {
-                position: static;
+                width: 210px;
+                padding: 16px;
+            }
+            .main {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+            }
+            .content {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            html, body {
+                overflow-x: clip;
+                max-width: 100%;
+            }
+            body {
+                flex-direction: column;
+                background-attachment: scroll !important;
+            }
+            .sidebar {
+                position: sticky;
+                top: 0;
                 width: 100%;
                 height: auto;
-                display: flex;
-                flex-wrap: wrap;
-                gap: 6px;
-                padding: 12px;
+                padding: 12px 16px;
+                z-index: 950;
+                box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
             }
-            .sidebar h2 { width: 100%; margin-bottom: 6px; font-size: 18px; }
-            .sidebar a { margin-bottom: 0; padding: 8px 12px; font-size: 14px; }
-            .main { margin-left: 0; width: 100%; }
-            .content { padding: 16px; }
-            .topbar { padding: 0 12px; }
+            .sidebar-header {
+                margin-bottom: 0;
+            }
+            .sidebar-header h2 {
+                font-size: 20px;
+            }
+            .menu-toggle {
+                display: inline-flex;
+            }
+            .sidebar-nav {
+                display: none;
+                margin-top: 12px;
+                padding-top: 10px;
+                border-top: 1px solid rgba(255, 255, 255, 0.16);
+                gap: 6px;
+                max-height: 70vh;
+                overflow-y: auto;
+            }
+            .sidebar.menu-open .sidebar-nav {
+                display: flex;
+            }
+            .sidebar a {
+                margin-bottom: 0;
+                padding: 11px 14px;
+                font-size: 15px;
+            }
+            .main {
+                margin-left: 0;
+                width: 100%;
+                min-width: 0;
+            }
+            .topbar {
+                height: auto;
+                min-height: 54px;
+                padding: 8px 12px;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px !important;
+            }
+            #google_translate_element {
+                max-width: 65%;
+                overflow: hidden;
+            }
+            #google_translate_element .goog-te-combo {
+                max-width: 100%;
+                font-size: 12px;
+                padding: 4px;
+            }
+            .logout-btn {
+                padding: 7px 14px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+            .content {
+                padding: 16px 12px 84px 12px;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+            .content img {
+                max-width: 100%;
+            }
+            .chat-icon {
+                bottom: 16px;
+                right: 16px;
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
+            }
+            .chat-widget {
+                bottom: 12px;
+                right: 12px;
+                left: 12px;
+                width: auto;
+                max-height: 75vh;
+            }
+            .chat-body {
+                max-height: 52vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar {
+                padding: 10px 12px;
+            }
+            .sidebar-header h2 {
+                font-size: 18px;
+            }
+            .content {
+                padding: 12px 10px 80px 10px;
+            }
+            .topbar {
+                padding: 8px 10px;
+            }
+            .chat-input input {
+                min-width: 0;
+                font-size: 14px;
+            }
+            .chat-input button {
+                padding: 8px 12px;
+                margin-left: 6px;
+                white-space: nowrap;
+            }
         }
     </style>
 </head>
@@ -227,9 +386,13 @@
 <body>
 
     <!-- Sidebar -->
-    <div class="sidebar">
-        <h2>🌿 Agrocycle</h2>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>🌿 Agrocycle</h2>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+        </div>
 
+        <nav class="sidebar-nav" id="sidebarNav">
         {% if request.session.role == 'farmer' %}
         <a href="{% url 'farmer_dashboard' %}">Dashboard</a>
         <a href="{% url 'farmer_packages' %}">Fertilizer Packages 🛍️</a>
@@ -260,6 +423,7 @@
         <a href="{% url 'manage_pricing' %}">Manage Pricing</a>
         <a href="{% url 'admin_report' %}">Reports</a>
         {% endif %}
+        </nav>
     </div>
 
     <!-- Main Section -->
@@ -302,6 +466,14 @@
     </div>
 
     <script>
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.getElementById('menuToggle');
+            const isOpen = sidebar.classList.toggle('menu-open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            toggle.textContent = isOpen ? '✕' : '☰';
+        }
+
         function toggleChat() {
             const widget = document.getElementById('chatWidget');
             const icon = document.getElementById('chatIcon');

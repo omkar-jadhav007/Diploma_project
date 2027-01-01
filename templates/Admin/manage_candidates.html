@@ -493,6 +493,78 @@
         color: #64748b;
         font-style: italic;
     }
+
+    @media (max-width: 768px) {
+        body {
+            background-attachment: scroll !important;
+        }
+        .cand-header {
+            margin-bottom: 16px;
+        }
+        .cand-title {
+            font-size: 22px;
+        }
+        .cand-controls {
+            padding: 14px;
+            gap: 12px;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .cand-tabs {
+            width: 100%;
+        }
+        .cand-tab-btn {
+            flex: 1 1 auto;
+            justify-content: center;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+        .cand-search-form {
+            width: 100%;
+        }
+        .cand-search-form form {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .cand-search-input {
+            flex: 1;
+            width: auto;
+            min-width: 0;
+        }
+        .btn-action-add {
+            width: 100%;
+            justify-content: center;
+        }
+        .cand-card {
+            padding: 14px;
+            border-radius: 14px;
+        }
+        .cand-modal {
+            padding: 10px;
+        }
+        .cand-modal-header {
+            padding: 12px 16px;
+        }
+        .cand-modal-body {
+            padding: 14px 16px;
+        }
+        .cand-modal-footer {
+            padding: 12px 16px;
+            flex-wrap: wrap;
+        }
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .cand-title {
+            font-size: 19px;
+        }
+        .cand-tab-btn {
+            width: 100%;
+        }
+    }
 </style>
 
 <div class="cand-container">

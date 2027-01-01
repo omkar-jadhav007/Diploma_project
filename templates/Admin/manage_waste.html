@@ -143,6 +143,31 @@
             transform: translateY(0);
         }
     }
+
+    @media (max-width: 768px) {
+        body {
+            background-attachment: scroll !important;
+        }
+        .page-header {
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .page-title {
+            font-size: 22px;
+        }
+        .table-container {
+            padding: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        table {
+            min-width: 680px;
+        }
+        th, td {
+            padding: 10px 8px;
+            font-size: 12.5px;
+        }
+    }
 </style>
 
 <div class="page-header">

@@ -138,6 +138,43 @@ tr:not(:last-child) {
             transform: translateY(0);
         }
     }
+
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll !important;
+    }
+    .page-title {
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+    .form-wrapper {
+        padding: 18px 14px;
+        margin-bottom: 24px;
+    }
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+    }
+    .section-title {
+        font-size: 18px;
+    }
+    .table-scroll {
+        margin-bottom: 24px;
+    }
+    table {
+        min-width: 420px;
+    }
+    th, td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+}
 </style>
 
 <h2 class="page-title">Add New Waste Listing</h2>
@@ -181,7 +218,8 @@ tr:not(:last-child) {
 </div>
 
 <h3 class="section-title">Current Market Rates (Fixed)</h3>
-<table style="margin-bottom: 40px; border-top: 3px solid #14532d;">
+<div class="table-scroll">
+<table style="border-top: 3px solid #14532d;">
     <tr>
         <th>Waste Category</th>
         <th>Fixed Price (₹ / kg)</th>
@@ -197,9 +235,11 @@ tr:not(:last-child) {
     </tr>
     {% endfor %}
 </table>
+</div>
 
 <h3 class="section-title">Your Waste Listings</h3>
 
+<div class="table-scroll">
 <table>
     <tr>
         <th>Waste Type</th>
@@ -224,6 +264,7 @@ tr:not(:last-child) {
     {% endfor %}
 
 </table>
+</div>
 
 <script>
 function updateQuantityLabel(select) {
